@@ -221,7 +221,7 @@ const World = (function () {
   // Alexa-nxt: voice waves across the screen; it wakes, talks, and goes back to listening
   const voice = (() => {
     const self = { color: '#00ff88', fade: 0.35 };   // the voice waves keep a soft glow trail
-    const lines = ['hey angela', 'play something lo-fi', 'skip, that wasn’t for me', 'what was I stuck on yesterday?', 'memory_search', 'a goroutine leak', 'vision · person, laptop', 'sleeping while music plays'];
+    const lines = ['hey nova', 'play something lo-fi', 'skip, that wasn’t for me', 'what was I stuck on yesterday?', 'memory_search', 'a goroutine leak', 'vision · person, laptop', 'sleeping while music plays'];
     let amp = 0.1, goal = 0.1, phaseT = 800, speaking = false, words = [], ripples = [], li = 0;
     self.resize = () => {};
     self.step = (k, dt) => {
@@ -256,7 +256,7 @@ const World = (function () {
       words.forEach(w => { ctx.textAlign = w.left ? 'left' : 'right'; ctx.fillStyle = `rgba(0,255,136,${w.a})`; ctx.fillText(w.text, w.x, w.y); });
       ctx.textAlign = 'left';
     };
-    self.label = () => `<b>Alexa-nxt</b> · ${speaking ? 'talking' : 'listening for “hey angela”'}`;
+    self.label = () => `<b>Alexa-nxt</b> · ${speaking ? 'talking' : 'listening for “hey nova”'}`;
     return self;
   })();
 

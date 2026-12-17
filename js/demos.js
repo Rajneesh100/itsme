@@ -52,16 +52,16 @@ function scriptPlayer(root, steps) {
 }
 
 scriptPlayer(document.getElementById('voice-script'), [
-  { to: 'voice-script', c: 'u', h: '<span class="who">you</span>“hey angela…”', d: 1200 },
+  { to: 'voice-script', c: 'u', h: '<span class="who">you</span>“hey nova…”', d: 1200 },
   { to: 'voice-script', c: 'sys', h: 'wake word ✓ · whisper.cpp → “play something lo-fi”' },
   { to: 'voice-script', c: 'tool', h: 'gpt-oss:20b (local) → tool <b>youtube_music</b>("lo-fi beats")' },
-  { to: 'voice-script', c: 'a', h: '<span class="who">angela</span>“Playing lo-fi beats.” 🎵', d: 1400 },
+  { to: 'voice-script', c: 'a', h: '<span class="who">nova</span>“Playing lo-fi beats.” 🎵', d: 1400 },
   { to: 'voice-script', c: 'sys', h: 'state → 💤 sleeping while music plays' },
   { to: 'voice-script', c: 'u', h: '<span class="who">you</span><i>(singing along, badly)</i>' },
   { to: 'voice-script', c: 'tool', h: 'LLM → <b>skip</b> · that wasn’t for me', d: 1500 },
-  { to: 'voice-script', c: 'u', h: '<span class="who">you</span>“hey angela, what was I stuck on yesterday?”', d: 1300 },
+  { to: 'voice-script', c: 'u', h: '<span class="who">you</span>“hey nova, what was I stuck on yesterday?”', d: 1300 },
   { to: 'voice-script', c: 'tool', h: 'tool <b>memory_search</b> → pgvector + BM25 hybrid' },
-  { to: 'voice-script', c: 'a', h: '<span class="who">angela</span>“A goroutine leak in the audio pipeline.”', d: 1500 },
+  { to: 'voice-script', c: 'a', h: '<span class="who">nova</span>“A goroutine leak in the audio pipeline.”', d: 1500 },
   { to: 'voice-script', c: 'sys', h: '👀 vision · YOLO: person, laptop · face → “Rajneesh”', d: 2600 },
   { clear: true, d: 500 }
 ]);
