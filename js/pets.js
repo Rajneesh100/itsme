@@ -8,6 +8,7 @@
   const gy = () => H - 10;   // ground line; sprites stand on it
 
   const pets = [
+    { key: 'rover', name: 'Pixel', c: '#ff6a00' },
     { key: 'swarm', name: 'HAWK', c: '#06b6d4' },
     { key: 'flow', name: 'Kinetic', c: '#ff8a5b' },
     { key: 'race', name: 'Rocket Rally', c: '#ff4d5e' },
@@ -155,6 +156,15 @@
           ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + 2, by - 6, 16, 9, 3) : ctx.rect(x + 2, by - 6, 16, 9); ctx.fill();
           ctx.fillStyle = '#0a0a0f'; [6, 10, 14].forEach(dx => ctx.fillRect(x + dx, by - 2, 1.5, 1.5));
         }
+      } else if (p.key === 'rover') {
+        const f = p.dir;
+        ctx.fillStyle = '#2b2f37'; ctx.fillRect(x - 9, y - 4, 18, 4);
+        ctx.fillStyle = '#5b6472'; const off = p.rest > 0 ? 0 : (tt * 0.02 * f) % 4;
+        for (let n = -2; n < 3; n++) ctx.fillRect(x + n * 4 + off - 0.5, y - 3, 1.5, 2);
+        ctx.fillStyle = '#6b7280'; ctx.fillRect(x - 7, y - 7, 14, 3);
+        ctx.fillStyle = '#0f1720'; ctx.fillRect(x - 3, y - 18, 7, 11);
+        ctx.fillStyle = p.c; ctx.fillRect(x - 1.5 + f, y - 14, 1.5, 1.5); ctx.fillRect(x + 1.5 + f, y - 14, 1.5, 1.5);
+        ctx.fillStyle = '#f2b928'; ctx.fillRect(x - f * 7 - 1, y - 14, 2, 7);
       } else if (p.key === 'grid') {
         ctx.setLineDash([2, 2]); ctx.strokeStyle = 'rgba(0,255,136,0.5)'; ctx.strokeRect(x - 10, y - 20, 20, 20); ctx.setLineDash([]);
         ctx.fillStyle = '#00ff88'; ctx.fillRect(x - 3, y - 13, 6, 6);

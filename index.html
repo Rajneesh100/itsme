@@ -346,7 +346,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       <div class="section-line"></div>
     </div>
     <p class="lab-intro fade-in">
-      Things I built on <strong>nights and weekends</strong>, mostly because I was curious how something works. How a group of drones splits up targets, how a car learns to brake before a hairpin, what happens if every chat room is its own tiny server. All of them run, and most have real footage.
+      Things I built on <strong>nights and weekends</strong>, mostly because I was curious how something works. How little hardware a robot really needs, how a group of drones splits up targets, how a car learns to brake before a hairpin, what happens if every chat room is its own tiny server. All of them run, and most have real footage.
     </p>
 
     <div class="range-bar fade-in" role="toolbar" aria-label="Filter projects">
@@ -359,8 +359,57 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
 
     <div class="exhibits">
 
+      <!-- PIXEL -->
+      <article class="exhibit fade-in" data-cat="robotics" data-bg="rover" style="--ex: #ff6a00">
+        <div class="ex-media">
+          <div class="ex-window">
+            <div class="ex-chrome">
+              <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+              <span class="ex-path">pixel ~ launch film</span>
+              <span class="ex-live">REC</span>
+            </div>
+            <div class="ex-screen" style="--ar: 16 / 9">
+              <video muted loop playsinline preload="none" poster="assets/projects/pixel-poster.jpg" data-src="assets/projects/pixel-film.mp4" data-full="assets/projects/pixel-film.mp4" aria-label="Pixel film: the build, the wiring, the arm, the perception stack, the trained policy and a live run"></video>
+              <span class="ex-expand">⤢ EXPAND</span>
+            </div>
+            <div class="ex-tabs" role="tablist">
+              <button class="ex-tab active" data-clip="assets/projects/pixel-film.mp4" data-poster="assets/projects/pixel-poster.jpg" data-path="pixel ~ launch film">Film</button>
+              <button class="ex-tab" data-clip="assets/projects/pixel-sim.mp4" data-poster="assets/projects/pixel-sim.jpg" data-path="mujoco · ppo seek policy">Trained policy</button>
+            </div>
+          </div>
+          <p class="ex-caption"><b>Real footage</b> in the last minute, unscripted: asked to find a bottle that starts out of view, it turns round, looks, takes a correction, lines up and hits it. Expand for sound.</p>
+        </div>
+        <div class="ex-body">
+          <div class="ex-kicker"><span class="ex-index">01 / 07</span> Robotics · Embodied AI · RL</div>
+          <h3 class="ex-name">Pixel</h3>
+          <p class="ex-tagline">A 3D-printed tracked home robot that uses a phone as its camera, IMU, microphone and speaker. It drives around the house, talks back, remembers places, and goes after objects you name.</p>
+          <div class="ex-note">
+            <span class="ex-note-label">The spark</span>
+            <p>Robots usually start with a shopping list of sensors. A phone already has a camera, an IMU, a mic and a speaker, so the rest is a printed body, one ESP32 and an L298N. Light models can run on the phone itself; heavier ones are served over Tailscale from local hardware.</p>
+          </div>
+          <div class="ex-note">
+            <span class="ex-note-label">Plot twist</span>
+            <p>No wheel encoders. Distance comes from tracking the floor's texture through the camera, and turns are closed on the phone's rotation sensor, which Android kept killing until I read it natively as root.</p>
+          </div>
+          <div class="ex-stats">
+            <div><b>0</b><span>wheel encoders</span></div>
+            <div><b>3–4°</b><span>turn error on the IMU</span></div>
+            <div><b>95%</b><span>sim success at 82k steps</span></div>
+            <div><b>7.9:1</b><span>printed arm-base gearbox</span></div>
+          </div>
+          <div class="exp-tags">
+            <span class="tag">ESP32-S3</span><span class="tag">MuJoCo</span><span class="tag">PPO</span><span class="tag">Vision-language models</span><span class="tag">Monocular depth</span><span class="tag">Visual odometry</span><span class="tag">Dolphin 3 (8B)</span><span class="tag">build123d</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/Rajneesh100/pixel" class="project-link" target="_blank" rel="noopener">⌥ GitHub</a>
+            <a href="pixel/" class="project-link">◎ 3D model + build</a>
+            <button class="project-link" data-full="assets/projects/pixel-wiring.jpg">◱ Wiring</button>
+          </div>
+        </div>
+      </article>
+
       <!-- HAWK -->
-      <article class="exhibit fade-in" data-cat="robotics" data-bg="swarm" style="--ex: #06b6d4">
+      <article class="exhibit flip fade-in" data-cat="robotics" data-bg="swarm" style="--ex: #06b6d4">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -376,7 +425,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <p class="ex-caption"><b>Real footage</b> of a GNN run at normal speed. Each green bubble is an intercepted target, and a fresh interceptor launches from the base after it.</p>
         </div>
         <div class="ex-body">
-          <div class="ex-kicker"><span class="ex-index">01 / 06</span> Robotics · Multi-agent · GNN</div>
+          <div class="ex-kicker"><span class="ex-index">02 / 07</span> Robotics · Multi-agent · GNN</div>
           <h3 class="ex-name">HAWK</h3>
           <p class="ex-tagline">A swarm of interceptor drones and a sky full of moving target drones. An interceptor has to close in until the target is inside its interception range, and the swarm works out among itself who goes after which target.</p>
           <div class="ex-note">
@@ -404,7 +453,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       </article>
 
       <!-- KINETIC -->
-      <article class="exhibit flip fade-in" data-cat="robotics" data-bg="flow" style="--ex: #ff8a5b">
+      <article class="exhibit fade-in" data-cat="robotics" data-bg="flow" style="--ex: #ff8a5b">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -425,7 +474,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <p class="ex-caption"><b>Real footage</b> of the studio. Try the tabs, there's a wind tunnel too.</p>
         </div>
         <div class="ex-body">
-          <div class="ex-kicker"><span class="ex-index">02 / 06</span> Simulation · Tooling</div>
+          <div class="ex-kicker"><span class="ex-index">03 / 07</span> Simulation · Tooling</div>
           <h3 class="ex-name">Kinetic</h3>
           <p class="ex-tagline">A browser studio where you build a physics world, drop a robot into it, and watch your RL policy try to drive it. Set gravity to the Moon if you're curious.</p>
           <div class="ex-note">
@@ -452,7 +501,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       </article>
 
       <!-- ROCKET RALLY -->
-      <article class="exhibit fade-in" data-cat="robotics" data-bg="race" style="--ex: #ff4d5e">
+      <article class="exhibit flip fade-in" data-cat="robotics" data-bg="race" style="--ex: #ff4d5e">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -468,7 +517,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <p class="ex-caption"><b>Real footage</b> of 8 cars from two trained checkpoints (rally5 vs rally6) racing to 5 laps. K/D is takedowns over deaths, and FLIP and DEAD mean what you'd guess.</p>
         </div>
         <div class="ex-body">
-          <div class="ex-kicker"><span class="ex-index">03 / 06</span> Reinforcement learning <span class="ex-badge">🚧 still evolving</span></div>
+          <div class="ex-kicker"><span class="ex-index">04 / 07</span> Reinforcement learning <span class="ex-badge">🚧 still evolving</span></div>
           <h3 class="ex-name">Rocket Rally</h3>
           <p class="ex-tagline">Race cars that taught themselves to race on a bumpy, jumpy rally track, and then learned to shoot each other with rockets.</p>
           <div class="ex-note">
@@ -497,7 +546,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       </article>
 
       <!-- ALEXA-NXT -->
-      <article class="exhibit flip fade-in" data-cat="ai" data-bg="voice" style="--ex: #00ff88">
+      <article class="exhibit fade-in" data-cat="ai" data-bg="voice" style="--ex: #00ff88">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -519,7 +568,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <p class="ex-caption"><b>Illustrated session</b> showing what happens under the hood, from the wake word and speech to text through tool calls, memory and vision.</p>
         </div>
         <div class="ex-body">
-          <div class="ex-kicker"><span class="ex-index">04 / 06</span> Voice + vision agent · Go</div>
+          <div class="ex-kicker"><span class="ex-index">05 / 07</span> Voice + vision agent · Go</div>
           <h3 class="ex-name">Alexa-nxt</h3>
           <p class="ex-tagline">A voice assistant that runs on my own machine. It hears, sees, remembers yesterday, and knows to stay quiet while I sing along to music.</p>
           <div class="ex-note">
@@ -540,7 +589,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       </article>
 
       <!-- DURABLE CHAT -->
-      <article class="exhibit fade-in" data-cat="systems" data-bg="chat" style="--ex: #f59e0b">
+      <article class="exhibit flip fade-in" data-cat="systems" data-bg="chat" style="--ex: #f59e0b">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -564,7 +613,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <p class="ex-caption"><b>Illustrated.</b> The left side is what users see, and the right is what the channel's Durable Object is doing at the same moment. The real app is live, so you can open it and chat.</p>
         </div>
         <div class="ex-body">
-          <div class="ex-kicker"><span class="ex-index">05 / 06</span> Distributed systems · Edge</div>
+          <div class="ex-kicker"><span class="ex-index">06 / 07</span> Distributed systems · Edge</div>
           <h3 class="ex-name">Durable Chat</h3>
           <p class="ex-tagline">Slack, but every channel is its own tiny server with its own SQLite database, living at the edge. No database cluster at all.</p>
           <div class="ex-note">
@@ -586,7 +635,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       </article>
 
       <!-- NEXT-FRAME -->
-      <article class="exhibit flip fade-in" data-cat="robotics" data-bg="grid" style="--ex: #38bdf8">
+      <article class="exhibit fade-in" data-cat="robotics" data-bg="grid" style="--ex: #38bdf8">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -601,7 +650,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <p class="ex-caption"><b>Running live in your browser.</b> This is the A* teacher. The car only sees the green 6×6 box, and dim blocks are walls it hasn't discovered yet. A CNN learns to copy these moves.</p>
         </div>
         <div class="ex-body">
-          <div class="ex-kicker"><span class="ex-index">06 / 06</span> Imitation learning</div>
+          <div class="ex-kicker"><span class="ex-index">07 / 07</span> Imitation learning</div>
           <h3 class="ex-name">Next-Frame Driver</h3>
           <p class="ex-tagline">A car that only sees a 6×6 patch of the world learns to drive through an endless obstacle field by copying a pathfinding teacher.</p>
           <div class="ex-note">

@@ -423,7 +423,99 @@ const World = (function () {
     return self;
   })();
 
-  const scenes = { swarm, flow, race, voice, chat, grid };
+  // Pixel: a tracked robot mapping the room with one camera cone; turns come in short bursts like the real one
+  const rover = (() => {
+    const self = { color: '#ff6a00' };
+    const C = 18, FOV = 0.94, RANGE = 240, RAYS = 15;
+    let cols = 0, rows = 0, wall, seen, bot, trail = [], target = null, hits = 0, pops = [];
+    const idx = (x, y) => y * cols + x;
+    const cellAt = (px, py) => { const x = Math.floor(px / C), y = Math.floor((py - top) / C); return (x < 0 || y < 0 || x >= cols || y >= rows) ? -1 : idx(x, y); };
+    const solid = (px, py) => { const i = cellAt(px, py); return i < 0 || wall[i] === 1; };
+    const near = (x, y, r) => { if (solid(x, y)) return true; for (let a = 0; a < 6.28; a += 0.8) if (solid(x + Math.cos(a) * r, y + Math.sin(a) * r)) return true; return false; };
+    function cast(a, mark) {
+      for (let d = 0; d < RANGE; d += 5) {
+        const i = cellAt(bot.x + Math.cos(a) * d, bot.y + Math.sin(a) * d);
+        if (i < 0 || wall[i]) { if (mark && i >= 0) seen[i] = 2; return d; }
+        if (mark && !seen[i]) seen[i] = 1;
+      }
+      return RANGE;
+    }
+    function freeSpot() {
+      for (let n = 0; n < 400; n++) { const x = rand(C * 2, cols * C - C * 2), y = top + rand(C * 2, rows * C - C * 2); if (!near(x, y, 22)) return { x, y }; }
+      return { x: W / 2, y: (top + H) / 2 };
+    }
+    function gen() {
+      wall = new Uint8Array(cols * rows); seen = new Uint8Array(cols * rows);
+      for (let x = 0; x < cols; x++) wall[idx(x, 0)] = wall[idx(x, rows - 1)] = 1;
+      for (let y = 0; y < rows; y++) wall[idx(0, y)] = wall[idx(cols - 1, y)] = 1;
+      const n = Math.floor(cols * rows * 0.02);
+      for (let b = 0; b < n; b++) {
+        const bw = 2 + (Math.random() * 4 | 0), bh = 1 + (Math.random() * 3 | 0);
+        const x = 1 + Math.random() * (cols - bw - 2) | 0, y = 1 + Math.random() * (rows - bh - 2) | 0;
+        for (let i = 0; i < bw; i++) for (let j = 0; j < bh; j++) wall[idx(x + i, y + j)] = 1;
+      }
+      const s = freeSpot();
+      bot = { x: s.x, y: s.y, th: rand(0, 6.28), mode: 'drive', goal: 0, burst: 0 };
+      trail = []; target = null;
+    }
+    const turnTo = g => { bot.mode = 'turn'; bot.goal = g; bot.burst = 0; };
+    self.resize = () => { cols = Math.max(12, Math.floor(W / C)); rows = Math.max(8, Math.floor((H - top) / C)); hits = 0; gen(); };
+    self.step = (k, dt) => {
+      if (!k) return;
+      for (let r = 0; r < RAYS; r++) cast(bot.th - FOV / 2 + FOV * r / (RAYS - 1), true);
+      if (!target && Math.random() < 0.004 * k) target = freeSpot();
+      let tb = null;
+      if (target) {                                   // the bottle counts as seen only inside the cone with a clear line
+        const dx = target.x - bot.x, dy = target.y - bot.y, dist = Math.hypot(dx, dy), b = Math.atan2(dy, dx) - bot.th;
+        const bb = Math.atan2(Math.sin(b), Math.cos(b));
+        if (Math.abs(bb) < FOV / 2 && dist < RANGE && cast(bot.th + bb, false) > dist - 6) tb = { b: bb, d: dist };
+        if (dist < 12) { pops.push({ x: target.x, y: target.y, r: 4, a: 1 }); target = null; tb = null; hits++; changed(); if (hits % 6 === 0) gen(); }
+      }
+      if (bot.mode === 'turn') {
+        bot.burst += dt;
+        if (bot.burst % 950 < 550) { const s = Math.sign(bot.goal) * Math.min(Math.abs(bot.goal), 0.0018 * dt); bot.th += s; bot.goal -= s; }
+        if (Math.abs(bot.goal) < 0.01) bot.mode = 'drive';
+      } else {
+        const ahead = cast(bot.th, false), left = cast(bot.th - 0.45, false), right = cast(bot.th + 0.45, false);
+        const nx = bot.x + Math.cos(bot.th) * 0.9 * k, ny = bot.y + Math.sin(bot.th) * 0.9 * k;
+        if (tb && Math.abs(tb.b) > 0.38) turnTo(tb.b);
+        else if (!tb && (Math.min(ahead, left, right) < 34 || near(nx, ny, 9))) turnTo((left > right ? -1 : 1) * rand(0.8, 2.2));
+        else if (near(nx, ny, 9)) turnTo(rand(1.2, 2.4));
+        else {
+          if (tb) bot.th += tb.b * 0.04 * k;
+          bot.x = nx; bot.y = ny;
+          const l = trail[trail.length - 1];
+          if (!l || Math.hypot(l.x - bot.x, l.y - bot.y) > 6) { trail.push({ x: bot.x, y: bot.y }); if (trail.length > 400) trail.shift(); }
+        }
+      }
+      pops.forEach(p => { p.r += 1.2 * k; p.a *= Math.pow(0.94, k); });
+      pops = pops.filter(p => p.a > 0.03);
+    };
+    self.draw = () => {
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const v = seen[idx(x, y)];
+        if (!v) continue;
+        ctx.fillStyle = v === 2 ? 'rgba(148,163,184,0.32)' : 'rgba(255,106,0,0.045)';
+        ctx.fillRect(x * C + 1, top + y * C + 1, C - 2, C - 2);
+      }
+      ctx.strokeStyle = 'rgba(255,106,0,0.35)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,106,0,0.07)'; ctx.beginPath(); ctx.moveTo(bot.x, bot.y);
+      for (let r = 0; r < RAYS; r++) { const a = bot.th - FOV / 2 + FOV * r / (RAYS - 1), d = cast(a, false); ctx.lineTo(bot.x + Math.cos(a) * d, bot.y + Math.sin(a) * d); }
+      ctx.closePath(); ctx.fill();
+      if (target) { ctx.fillStyle = '#7c6cf2'; ctx.beginPath(); ctx.arc(target.x, target.y, 4, 0, 7); ctx.fill(); }
+      pops.forEach(p => { ctx.strokeStyle = `rgba(255,106,0,${p.a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); });
+      ctx.save(); ctx.translate(bot.x, bot.y); ctx.rotate(bot.th);
+      ctx.fillStyle = '#2b2f37'; ctx.fillRect(-9, -8, 18, 4); ctx.fillRect(-9, 4, 18, 4);
+      ctx.fillStyle = '#9aa3b2'; ctx.fillRect(-7, -4, 14, 8);
+      ctx.fillStyle = '#ff6a00'; ctx.fillRect(5, -3, 3, 6);
+      ctx.restore(); ctx.lineWidth = 1;
+    };
+    self.label = () => `<b>Pixel</b> · mapping the room with one camera and the phone's IMU · ${hits} bottles found`;
+    return self;
+  })();
+
+  const scenes = { swarm, flow, race, voice, chat, grid, rover };
   let cur = null, curName = null, pending = 0;
 
   function updateLabel() {
