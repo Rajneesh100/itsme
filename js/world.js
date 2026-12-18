@@ -423,15 +423,21 @@ const World = (function () {
     return self;
   })();
 
-  // Pixel: a tracked robot mapping the room with one camera cone; turns come in short bursts like the real one
+  // Pixel: the bottle hunt from the real demo. A bottle turns up out of view; Pixel turns round in short bursts (like the
+  // real one, which turns in 0.55 s pulses) until the camera cone catches it, corrects, lines up and drives into it.
+  // Bottles turn up in the side margins, where the page leaves room to watch; across the middle it hurries.
+  // Everything the cone sweeps is mapped: floor in faint orange, furniture in grey.
   const rover = (() => {
     const self = { color: '#ff6a00' };
-    const C = 18, FOV = 0.94, RANGE = 240, RAYS = 15;
-    let cols = 0, rows = 0, wall, seen, bot, trail = [], target = null, hits = 0, pops = [];
+    const C = 18, FOV = 0.94, RANGE = 320, RAYS = 17, TURN = 0.0034;
+    let cols = 0, rows = 0, wall, seen, bot, trail = [], bottle = null, wait = 0, hits = 0, pops = [], sees = false;
     const idx = (x, y) => y * cols + x;
     const cellAt = (px, py) => { const x = Math.floor(px / C), y = Math.floor((py - top) / C); return (x < 0 || y < 0 || x >= cols || y >= rows) ? -1 : idx(x, y); };
     const solid = (px, py) => { const i = cellAt(px, py); return i < 0 || wall[i] === 1; };
-    const near = (x, y, r) => { if (solid(x, y)) return true; for (let a = 0; a < 6.28; a += 0.8) if (solid(x + Math.cos(a) * r, y + Math.sin(a) * r)) return true; return false; };
+    const near = (x, y, r) => { if (solid(x, y)) return true; for (let a = 0; a < 6.28; a += 0.6) if (solid(x + Math.cos(a) * r, y + Math.sin(a) * r)) return true; return false; };
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    const wide = () => gutter() > 3 * C;
+    const inMiddle = x => wide() && x > gutter() && x < W - gutter();
     function cast(a, mark) {
       for (let d = 0; d < RANGE; d += 5) {
         const i = cellAt(bot.x + Math.cos(a) * d, bot.y + Math.sin(a) * d);
@@ -440,78 +446,140 @@ const World = (function () {
       }
       return RANGE;
     }
-    function freeSpot() {
-      for (let n = 0; n < 400; n++) { const x = rand(C * 2, cols * C - C * 2), y = top + rand(C * 2, rows * C - C * 2); if (!near(x, y, 22)) return { x, y }; }
+    const clear = (ax, ay, bx, by) => { const d = Math.hypot(bx - ax, by - ay); for (let s = 6; s < d - 6; s += 5) if (solid(ax + (bx - ax) * s / d, ay + (by - ay) * s / d)) return false; return true; };
+    function spot(side, from) {                       // a free spot; side -1 / 1 picks a margin when there is room; with
+      const g = gutter();                             // `from`, 150-360 px away, outside its camera cone but in clear sight
+      for (let n = 0; n < 600; n++) {
+        const x = !wide() || !side ? rand(C * 2, cols * C - C * 2) : side < 0 ? rand(C * 1.8, g - C) : rand(W - g + C, W - C * 1.8);
+        const y = top + rand(C * 2, rows * C - C * 2);
+        if (near(x, y, 18)) continue;
+        if (from && n < 450) {
+          const d = Math.hypot(x - from.x, y - from.y), b = wrap(Math.atan2(y - from.y, x - from.x) - from.th);
+          if (d < 150 || d > 300 || Math.abs(b) < FOV / 2 + 0.25 || !clear(from.x, from.y, x, y)) continue;
+        }
+        return { x, y };
+      }
       return { x: W / 2, y: (top + H) / 2 };
     }
     function gen() {
       wall = new Uint8Array(cols * rows); seen = new Uint8Array(cols * rows);
       for (let x = 0; x < cols; x++) wall[idx(x, 0)] = wall[idx(x, rows - 1)] = 1;
       for (let y = 0; y < rows; y++) wall[idx(0, y)] = wall[idx(cols - 1, y)] = 1;
-      const n = Math.floor(cols * rows * 0.02);
+      const n = Math.floor(cols * rows * 0.018);
       for (let b = 0; b < n; b++) {
-        const bw = 2 + (Math.random() * 4 | 0), bh = 1 + (Math.random() * 3 | 0);
+        const bw = 1 + (Math.random() * 3 | 0), bh = 1 + (Math.random() * 2 | 0);
         const x = 1 + Math.random() * (cols - bw - 2) | 0, y = 1 + Math.random() * (rows - bh - 2) | 0;
         for (let i = 0; i < bw; i++) for (let j = 0; j < bh; j++) wall[idx(x + i, y + j)] = 1;
       }
-      const s = freeSpot();
-      bot = { x: s.x, y: s.y, th: rand(0, 6.28), mode: 'drive', goal: 0, burst: 0 };
-      trail = []; target = null;
+      if (!bot || near(bot.x, bot.y, 14)) { const s = spot(Math.random() < 0.5 ? -1 : 1); bot = { x: s.x, y: s.y, th: rand(0, 6.28), odo: 0 }; }
+      Object.assign(bot, { mode: 'idle', goal: 0, burst: 0, swept: 0, dir: 1, head: 0, hold: 0, after: 'approach', t: 0 });
+      trail = []; bottle = null; wait = 500;
     }
-    const turnTo = g => { bot.mode = 'turn'; bot.goal = g; bot.burst = 0; };
-    self.resize = () => { cols = Math.max(12, Math.floor(W / C)); rows = Math.max(8, Math.floor((H - top) / C)); hits = 0; gen(); };
+    function newBottle() {
+      const mine = bot.x < W / 2 ? -1 : 1, other = Math.random() < 0.12;   // now and then the far side: it crosses over
+      bottle = spot(other ? -mine : mine, other ? null : bot); bottle.age = 0;
+      scan(Math.random() < 0.5 ? -1 : 1);
+    }
+    function scan(dir) { Object.assign(bot, { mode: 'scan', burst: 0, swept: 0, dir }); }
+    function explore() { Object.assign(bot, { mode: 'explore', t: 0, hold: 0, head: Math.atan2(bottle.y - bot.y, bottle.x - bot.x) + rand(-0.35, 0.35) }); }
+    function turnTo(g, after) { Object.assign(bot, { mode: 'turn', goal: g, burst: 0, after }); }
+    function burst(dt, sign, limit) {                 // turn in pulses: 550 ms on, 400 ms off
+      bot.burst += dt;
+      if (bot.burst % 950 >= 550) return 0;
+      const s = sign * Math.min(limit, TURN * dt); bot.th += s; return s;
+    }
+    function drive(k, avoid) {                        // one step ahead; false if it had to turn away from something
+      const sp = (inMiddle(bot.x) ? 2.8 : 1.45) * k;
+      const nx = bot.x + Math.cos(bot.th) * sp, ny = bot.y + Math.sin(bot.th) * sp;
+      if (avoid && (near(nx, ny, 10) || cast(bot.th, false) < 16)) {
+        const l = cast(bot.th - 0.6, false), r = cast(bot.th + 0.6, false);
+        turnTo((l > r ? -1 : 1) * rand(0.7, 1.6), 'explore'); bot.hold = 700; return false;
+      }
+      bot.x = nx; bot.y = ny; bot.odo += sp;
+      const p = trail[trail.length - 1];
+      if (!p || Math.hypot(p.x - bot.x, p.y - bot.y) > 6) { trail.push({ x: bot.x, y: bot.y }); if (trail.length > 260) trail.shift(); }
+      return true;
+    }
+    self.resize = () => { cols = Math.max(12, Math.floor(W / C)); rows = Math.max(8, Math.floor((H - top) / C)); hits = 0; bot = null; gen(); };
     self.step = (k, dt) => {
       if (!k) return;
       for (let r = 0; r < RAYS; r++) cast(bot.th - FOV / 2 + FOV * r / (RAYS - 1), true);
-      if (!target && Math.random() < 0.004 * k) target = freeSpot();
+      if (!bottle) { if ((wait -= dt) <= 0) newBottle(); }
       let tb = null;
-      if (target) {                                   // the bottle counts as seen only inside the cone with a clear line
-        const dx = target.x - bot.x, dy = target.y - bot.y, dist = Math.hypot(dx, dy), b = Math.atan2(dy, dx) - bot.th;
-        const bb = Math.atan2(Math.sin(b), Math.cos(b));
-        if (Math.abs(bb) < FOV / 2 && dist < RANGE && cast(bot.th + bb, false) > dist - 6) tb = { b: bb, d: dist };
-        if (dist < 12) { pops.push({ x: target.x, y: target.y, r: 4, a: 1 }); target = null; tb = null; hits++; changed(); if (hits % 6 === 0) gen(); }
+      if (bottle) {                                   // seen only inside the cone, in range, with a clear line
+        bottle.age += dt;
+        const dx = bottle.x - bot.x, dy = bottle.y - bot.y, d = Math.hypot(dx, dy), b = wrap(Math.atan2(dy, dx) - bot.th);
+        if (Math.abs(b) < FOV / 2 && d < RANGE && cast(bot.th + b, false) > d - 8) tb = { b, d };
+        if (d < 15) {
+          pops.push({ x: bottle.x, y: bottle.y, r: 5, a: 1 }); bottle = null; tb = null; hits++; changed();
+          bot.mode = 'idle'; wait = 900;
+          if (hits % 8 === 0) gen();
+        } else if (bottle.age > 30000) { bottle = null; bot.mode = 'idle'; wait = 300; }   // gave up on that one
       }
-      if (bot.mode === 'turn') {
-        bot.burst += dt;
-        if (bot.burst % 950 < 550) { const s = Math.sign(bot.goal) * Math.min(Math.abs(bot.goal), 0.0018 * dt); bot.th += s; bot.goal -= s; }
-        if (Math.abs(bot.goal) < 0.01) bot.mode = 'drive';
-      } else {
-        const ahead = cast(bot.th, false), left = cast(bot.th - 0.45, false), right = cast(bot.th + 0.45, false);
-        const nx = bot.x + Math.cos(bot.th) * 0.9 * k, ny = bot.y + Math.sin(bot.th) * 0.9 * k;
-        if (tb && Math.abs(tb.b) > 0.38) turnTo(tb.b);
-        else if (!tb && (Math.min(ahead, left, right) < 34 || near(nx, ny, 9))) turnTo((left > right ? -1 : 1) * rand(0.8, 2.2));
-        else if (near(nx, ny, 9)) turnTo(rand(1.2, 2.4));
+      sees = !!tb;
+      if (bot.mode === 'scan') {
+        if (tb) bot.mode = 'approach';
+        else if ((bot.swept += Math.abs(burst(dt, bot.dir, 9))) > 6.5) explore();   // a full turn and nothing: go and look   // a full turn and nothing: go and look
+      } else if (bot.mode === 'turn') {
+        const s = burst(dt, Math.sign(bot.goal), Math.abs(bot.goal)); bot.goal -= s;
+        if (Math.abs(bot.goal) < 0.01) { bot.mode = bot.after === 'explore' && bottle ? 'explore' : bottle ? 'approach' : 'idle'; bot.t = 0; }
+      } else if (bot.mode === 'approach') {
+        if (!tb) scan(bot.dir);
+        else if (Math.abs(tb.b) > 0.38) { bot.dir = Math.sign(tb.b); turnTo(tb.b, 'approach'); }   // a correction, in bursts
+        else { bot.th += tb.b * 0.05 * k; drive(k, tb.d > 40); }
+      } else if (bot.mode === 'explore') {
+        bot.t += dt; bot.hold -= dt;
+        if (tb && bot.hold <= 0) bot.mode = 'approach';
         else {
-          if (tb) bot.th += tb.b * 0.04 * k;
-          bot.x = nx; bot.y = ny;
-          const l = trail[trail.length - 1];
-          if (!l || Math.hypot(l.x - bot.x, l.y - bot.y) > 6) { trail.push({ x: bot.x, y: bot.y }); if (trail.length > 400) trail.shift(); }
+          if (bot.hold <= 0) bot.th += wrap(bot.head - bot.th) * 0.06 * k;
+          const close = bottle && Math.hypot(bottle.x - bot.x, bottle.y - bot.y) < RANGE * 0.6;
+          if (drive(k, true) && bot.t > 900 && (close || bot.t > 5000) && !inMiddle(bot.x)) scan(Math.random() < 0.5 ? -1 : 1);
         }
+        if (bot.hold <= 0 && bot.t > 600 && bottle) bot.head = Math.atan2(bottle.y - bot.y, bottle.x - bot.x);
       }
-      pops.forEach(p => { p.r += 1.2 * k; p.a *= Math.pow(0.94, k); });
+      pops.forEach(p => { p.r += 1.3 * k; p.a *= Math.pow(0.94, k); });
       pops = pops.filter(p => p.a > 0.03);
     };
     self.draw = () => {
       for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
         const v = seen[idx(x, y)];
         if (!v) continue;
-        ctx.fillStyle = v === 2 ? 'rgba(148,163,184,0.32)' : 'rgba(255,106,0,0.045)';
+        ctx.fillStyle = v === 2 ? 'rgba(170,180,198,0.5)' : 'rgba(255,106,0,0.07)';
         ctx.fillRect(x * C + 1, top + y * C + 1, C - 2, C - 2);
       }
-      ctx.strokeStyle = 'rgba(255,106,0,0.35)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(255,106,0,0.5)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1.2;
       ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(255,106,0,0.07)'; ctx.beginPath(); ctx.moveTo(bot.x, bot.y);
+      // the camera cone
+      ctx.fillStyle = sees ? 'rgba(255,106,0,0.17)' : 'rgba(255,106,0,0.1)'; ctx.beginPath(); ctx.moveTo(bot.x, bot.y);
       for (let r = 0; r < RAYS; r++) { const a = bot.th - FOV / 2 + FOV * r / (RAYS - 1), d = cast(a, false); ctx.lineTo(bot.x + Math.cos(a) * d, bot.y + Math.sin(a) * d); }
       ctx.closePath(); ctx.fill();
-      if (target) { ctx.fillStyle = '#7c6cf2'; ctx.beginPath(); ctx.arc(target.x, target.y, 4, 0, 7); ctx.fill(); }
-      pops.forEach(p => { ctx.strokeStyle = `rgba(255,106,0,${p.a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); });
+      // the bottle, from above: a purple body and its cap; boxed and labelled while the camera sees it
+      if (bottle) {
+        ctx.fillStyle = 'rgba(143,124,255,0.18)'; ctx.beginPath(); ctx.arc(bottle.x, bottle.y, 11, 0, 7); ctx.fill();
+        ctx.fillStyle = '#8f7cff'; ctx.beginPath(); ctx.arc(bottle.x, bottle.y, 6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#e4deff'; ctx.beginPath(); ctx.arc(bottle.x, bottle.y, 2.4, 0, 7); ctx.fill();
+        if (sees) {
+          const s = 15, x0 = bottle.x - s, y0 = bottle.y - s, e = 6;
+          ctx.strokeStyle = '#ff6a00'; ctx.lineWidth = 1.5; ctx.beginPath();
+          [[x0, y0, 1, 1], [x0 + 2 * s, y0, -1, 1], [x0, y0 + 2 * s, 1, -1], [x0 + 2 * s, y0 + 2 * s, -1, -1]].forEach(([x, y, sx, sy]) => {
+            ctx.moveTo(x + sx * e, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * e);
+          });
+          ctx.stroke();
+          ctx.fillStyle = '#ff6a00'; ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillText('bottle', x0, y0 - 4);
+        }
+      }
+      pops.forEach(p => { ctx.strokeStyle = `rgba(255,106,0,${p.a})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.stroke(); });
+      // Pixel from above: two tracks with moving treads, the deck, the phone standing at the front, the yellow arm at the back
       ctx.save(); ctx.translate(bot.x, bot.y); ctx.rotate(bot.th);
-      ctx.fillStyle = '#2b2f37'; ctx.fillRect(-9, -8, 18, 4); ctx.fillRect(-9, 4, 18, 4);
-      ctx.fillStyle = '#9aa3b2'; ctx.fillRect(-7, -4, 14, 8);
-      ctx.fillStyle = '#ff6a00'; ctx.fillRect(5, -3, 3, 6);
+      ctx.fillStyle = '#3b4048'; ctx.fillRect(-13, -11, 26, 6); ctx.fillRect(-13, 5, 26, 6);
+      ctx.fillStyle = '#6b7380'; const o = bot.odo % 4;
+      for (let x = -12 + o; x < 12; x += 4) { ctx.fillRect(x, -11, 1.5, 6); ctx.fillRect(x, 5, 1.5, 6); }
+      ctx.fillStyle = '#8e97a5'; ctx.fillRect(-11, -5, 22, 10);
+      ctx.fillStyle = '#d9dee5'; ctx.fillRect(6, -7, 4, 14); ctx.fillStyle = '#10151d'; ctx.fillRect(9, -6, 1, 12);
+      ctx.fillStyle = '#f2b928'; ctx.fillRect(-9, -2.5, 9, 5); ctx.fillStyle = '#c99415'; ctx.fillRect(-9, -2.5, 3, 5);
       ctx.restore(); ctx.lineWidth = 1;
     };
-    self.label = () => `<b>Pixel</b> · mapping the room with one camera and the phone's IMU · ${hits} bottles found`;
+    self.label = () => `<b>Pixel</b> · finding a bottle it can't see yet, with one camera and the IMU · ${hits} found`;
     return self;
   })();
 
