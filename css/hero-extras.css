@@ -1,55 +1,83 @@
 /* ════════════════════════════════════════════════════════════════════
-   hero-extras.css: the hero's "New" box (a little TV playing the newest
-   project) and the lane where Pixel drives and says hi; the build-link
-   highlight on project cards. Works in both themes.
+   hero-extras.css: the hero's "New" box (a retro window with a little TV
+   playing the newest project) and the lane where Pixel drives and says
+   hi; the build-link highlight on project cards. Works in both themes.
    ════════════════════════════════════════════════════════════════════ */
 
 :root { --new-pink: #e48ba1; }
 
-/* ─── "New" box: a window with a blinking pink bar and a small TV ─── */
+/* ─── "New" box: a System-One window (striped title bar, close box) with a pink CRT playing the newest project ─── */
 .new-box {
-  position: absolute;
-  top: 292px;
-  right: max(8px, calc(50% - 690px));
-  width: 300px;
+  position: relative;
   display: block;
+  width: min(300px, 100% - 12px);
+  margin: 4px auto 46px;
+  text-align: left;
   text-decoration: none;
   color: var(--ink);
+  background: var(--gray);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 9px 9px 0 var(--new-pink);
+  animation: new-shadow 1.2s steps(1) infinite;
   z-index: 2;
-  outline: 2px solid var(--new-pink);
-  outline-offset: 3px;
-  animation: new-glow 1.6s steps(1) infinite;
 }
-.new-box .win-bar { background: var(--new-pink); color: #1e1e1e; font: 19px/24px var(--pixel); }
-.new-box .win-bar span { margin-left: auto; opacity: 0.7; }
-.new-tag { background: #1e1e1e; color: var(--new-pink); padding: 0 5px; margin-right: 4px; font-weight: 400; animation: new-blink 1s steps(1) infinite; }
-.new-body { display: block; padding: 12px 12px 10px; background: var(--paper); }
-.new-caption { display: block; margin-top: 10px; font: 400 13px/1.45 'JetBrains Mono', monospace; color: var(--ink2); }
-.new-caption b { color: var(--ink); font-weight: 600; }
-.new-go { display: block; margin-top: 4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.new-bar {
+  display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 7px;
+  border-bottom: 1px solid var(--ink);
+  background: repeating-linear-gradient(var(--ink) 0 1px, transparent 1px 3px) 0 5px / 100% 13px no-repeat, var(--paper);
+}
+.new-close { width: 13px; height: 13px; flex: none; border: 1px solid var(--ink); background: var(--paper); box-shadow: 0 0 0 3px var(--paper); }
+.new-title { margin: 0 auto; padding: 0 7px; background: var(--paper); font: 20px/24px var(--pixel); }
+.new-tag { display: inline-block; background: var(--new-pink); color: #1e1e1e; padding: 0 5px; margin-right: 3px; font-weight: 400; line-height: 20px; animation: new-blink 1s steps(1) infinite; }
+.new-count { padding: 0 4px; background: var(--paper); font: 18px/24px var(--pixel); color: var(--ink2); }
+.new-body { display: block; padding: 0 14px 12px; }
+.new-caption { display: block; margin-top: 16px; font: 20px/1.05 var(--pixel); color: var(--ink2); }
+.new-caption b { color: var(--ink); font-weight: 400; }
+.new-go { display: inline-block; margin-top: 6px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .new-box:hover .new-go { color: var(--magenta); }
-.new-box:hover { outline-color: var(--magenta); }
+.new-box:hover { animation: none; box-shadow: 9px 9px 0 var(--magenta); }
 @keyframes new-blink { 50% { visibility: hidden; } }
-@keyframes new-glow { 50% { outline-color: transparent; } }
+@keyframes new-shadow { 50% { box-shadow: 9px 9px 0 transparent; } }
 
-/* the TV: a dark body, a rounded screen, two knobs and a speaker grille */
-.tv { display: flex; gap: 8px; padding: 9px; background: #2b2b2b; border: 1px solid #1e1e1e; border-radius: 10px; position: relative; }
-.tv::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -7px; height: 6px; background: #1e1e1e; border-radius: 0 0 4px 4px; }
-.tv-screen { flex: 1; aspect-ratio: 16 / 9; border-radius: 12px / 16px; overflow: hidden; background: #0c0c0c; box-shadow: inset 0 0 0 2px #111, inset 0 0 18px rgba(0,0,0,0.8); }
-.tv-screen video { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.1); }
-.tv-side { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
-.tv-side i { width: 14px; height: 14px; border-radius: 50%; background: #9a9a9a; box-shadow: inset -2px -2px 0 #6b6b6b; }
-.tv-side em { width: 18px; flex: 1; margin-top: 4px; background: repeating-linear-gradient(#555 0 2px, transparent 2px 5px); }
+/* the TV: a pink cabinet with rabbit-ear antenna, a curved screen with scan lines, two dials, a grille and a power light */
+.tv { position: relative; display: flex; gap: 8px; margin: 30px 4px 0; padding: 9px; background: var(--new-pink);
+      border: 2px solid var(--ink); border-radius: 12px;
+      box-shadow: inset -4px -4px 0 rgba(0,0,0,0.16), inset 4px 4px 0 rgba(255,255,255,0.32); }
+.tv-ant { position: absolute; left: 50%; top: -27px; width: 64px; height: 28px; margin-left: -32px; color: var(--ink); fill: var(--ink); }
+.tv::after { content: ''; position: absolute; left: 16%; right: 16%; bottom: -9px; height: 7px;     /* the two feet */
+             border-left: 9px solid var(--ink); border-right: 9px solid var(--ink); }
+.tv-screen { position: relative; flex: 1; aspect-ratio: 16 / 10; border-radius: 14px / 18px; overflow: hidden;
+             background: #0c0c0c; border: 2px solid #1e1e1e; box-shadow: 0 0 0 3px rgba(0,0,0,0.18); }
+.tv-screen video { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.15) contrast(1.05); }
+.tv-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(rgba(0,0,0,0.3) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0,0,0,0.6) 100%),
+              linear-gradient(135deg, rgba(255,255,255,0.16), transparent 32%); }
+.tv-side { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding-top: 1px; }
+.tv-side i { position: relative; width: 18px; height: 18px; border-radius: 50%; background: #f6efe4; border: 2px solid #1e1e1e; }
+.tv-side i::after { content: ''; position: absolute; left: 6px; top: 1px; width: 2px; height: 6px; background: #1e1e1e; }
+.tv-side i + i::after { transform: rotate(70deg); transform-origin: 1px 6px; }
+.tv-side em { width: 18px; flex: 1; min-height: 14px; background: repeating-linear-gradient(#1e1e1e 0 2px, transparent 2px 5px); }
+.tv-side b { width: 7px; height: 7px; background: #ff3d3d; border: 1px solid #1e1e1e; margin-bottom: 1px; animation: new-blink 1.6s steps(1) infinite; }
 
-@media (max-width: 1319px) {
-  .new-box { position: relative; top: auto; right: auto; margin: 22px auto 0; }
-}
-
-/* ─── the lane under the hero: Pixel drives here ─── */
+/* ─── the lane where Pixel drives: under the hero on narrow screens ─── */
 .rover-lane { position: relative; height: 215px; margin-top: 4px; }
 @media (max-width: 1099px) { .rover-lane { height: 180px; } }
 .rover-lane canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 @media (max-width: 600px) { .rover-lane { height: 150px; } }
+
+/* ─── wide screens: both sit on one floor at the bottom of the first screen, beside the name and the text
+       (the text column is 660 px wide), above the buttons row: the TV window bottom-left, Pixel's lane bottom-right ─── */
+@media (min-width: 1280px) {
+  .hero-inner { --floor: max(520px, min(100vh - 36px, 448px + 20vw, 746px));   /* the screen's bottom, never lower than the text's last line */
+                 --nbw: clamp(250px, calc(50vw - 400px), 300px); }
+  .new-box { position: absolute; margin: 0; width: var(--nbw); right: calc(50% + 352px); top: var(--floor); transform: translateY(-100%); }
+  .rover-lane { position: absolute; margin: 0; height: 196px; left: calc(50% + 346px); right: calc(50% - 50vw + 10px); top: calc(var(--floor) - 196px + 6px); z-index: 2; }
+  .b64-strip { left: calc(50% - 352px - clamp(250px, calc(50vw - 400px), 300px) - 26px); }
+}
+@media (prefers-reduced-motion: reduce) { .new-box, .new-tag, .tv-side b { animation: none; } }
 
 /* ─── project cards: the build link highlighted in the card's own colour ─── */
 .project-link.hl, #lab .project-link.hl { background: var(--ex); border-color: var(--ex); color: #1e1e1e; }

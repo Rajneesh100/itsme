@@ -1,5 +1,7 @@
-// ─── Hero lane: Pixel, the robot from After Hours, drives along under the hero, stops, waves and says hi ───
-// Drawn as pixel art (one sprite cell = S screen pixels) so it sits with the dot-matrix name above it.
+// ─── Hero lane: Pixel, the robot from After Hours, drives about, stops, waves and says hi ───
+// Drawn as pixel art (one sprite cell = S screen pixels) so it sits with the dot-matrix name.
+// Wide screens: the lane is a strip beside the text at the bottom of the first screen (CSS makes it absolute); Pixel keeps
+// off the text side and now and then drives out past the right edge and back. Narrow screens: a full-width lane under the hero.
 // Click it, or the "New" box, to jump to its card in After Hours.
 (function () {
   const canvas = document.getElementById('rover-lane');
@@ -7,7 +9,7 @@
   const ctx = canvas.getContext('2d');
   const root = document.documentElement;
   const still = typeof reduceMotion !== 'undefined' ? reduceMotion : matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, S = 4, raf = 0, last = 0, running = false;
+  let W = 0, H = 0, S = 4, raf = 0, last = 0, running = false, side = false;
   const C = {track: '#3b4048', tread: '#6b7380', wheel: '#9aa3b0', deck: '#8e97a5', deckD: '#6c7482', bezel: '#d9dee5',
              screen: '#10151d', eye: '#e8f4ff', arm: '#f2b928', armD: '#c99415'};
   const bot = {x: 0, dir: 1, state: 'drive', t: 0, goal: 0, phase: 0, look: 0, blink: 0, say: '', stops: 0};
@@ -17,23 +19,31 @@
   function resize() {
     const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
     if (!r.width) return;
-    W = r.width; H = r.height; S = W < 600 ? 3 : W < 1100 ? 4 : 5;
+    const wasSide = side;
+    side = getComputedStyle(canvas.parentElement).position === 'absolute';
+    W = r.width; H = r.height; S = side ? (W < 330 ? 3 : 4) : W < 600 ? 3 : W < 1100 ? 4 : 5;
     canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    if (!bot.x) { bot.x = still ? W / 2 : W * 0.12; bot.goal = W * (0.3 + Math.random() * 0.15); }   // first hello within a few seconds
+    if (!bot.x || side !== wasSide) {                                     // first hello within a couple of seconds
+      if (side) { bot.x = W * 0.8; bot.dir = -1; bot.goal = W * 0.4; }
+      else { bot.x = W * 0.12; bot.dir = 1; bot.goal = W * (0.3 + Math.random() * 0.15); }
+      bot.state = 'drive'; bot.say = '';
+    }
     if (still) { bot.state = 'greet'; bot.say = 'hi!'; bot.x = W / 2; }
     draw();
   }
-  const pick = () => Math.max(30 * S, Math.min(W - 30 * S, W * (0.2 + Math.random() * 0.6)));
+  const lo = () => (side ? 18 : 30) * S, hi = () => W - (side ? 18 : 30) * S;
+  const pick = () => side ? lo() + Math.random() * (hi() - lo()) : Math.max(lo(), Math.min(hi(), W * (0.2 + Math.random() * 0.6)));
 
   function step(dt) {
     bot.t += dt; bot.phase += dt;
     bot.blink = Math.max(0, bot.blink - dt);
     if (Math.random() < dt / 3500) bot.blink = 140;
     if (bot.state === 'drive') {
-      bot.x += bot.dir * 0.08 * dt;
+      bot.x += bot.dir * (side ? 0.07 : 0.08) * dt;
       bot.look = 0;
-      if ((bot.dir > 0 && bot.x >= bot.goal) || (bot.dir < 0 && bot.x <= bot.goal)) {
+      if (bot.goal > W && bot.x >= bot.goal) { bot.dir = -1; bot.goal = pick(); }   // out past the edge: come back in
+      else if ((bot.dir > 0 && bot.x >= bot.goal) || (bot.dir < 0 && bot.x <= bot.goal)) {
         bot.stops++;
         bot.state = bot.stops % 2 === 1 ? 'greet' : 'look'; bot.t = 0;
         bot.say = bot.state === 'greet' ? (bot.stops % 4 === 1 ? 'hi!' : "hi, I'm Pixel") : '';
@@ -49,8 +59,15 @@
   }
   function next() {
     bot.state = 'drive'; bot.t = 0; bot.say = '';
+    if (side) {
+      if (Math.random() < 0.25) { bot.dir = 1; bot.goal = W + 24 * S; return; }   // drive out of view on the right
+      let g = pick();
+      for (let i = 0; i < 6 && Math.abs(g - bot.x) < 12 * S; i++) g = pick();
+      bot.goal = g; bot.dir = g >= bot.x ? 1 : -1;
+      return;
+    }
     if (Math.random() < 0.45) bot.dir *= -1;
-    bot.goal = bot.dir > 0 ? Math.min(W - 30 * S, bot.x + W * (0.2 + Math.random() * 0.35)) : Math.max(30 * S, bot.x - W * (0.2 + Math.random() * 0.35));
+    bot.goal = bot.dir > 0 ? Math.min(hi(), bot.x + W * (0.2 + Math.random() * 0.35)) : Math.max(lo(), bot.x - W * (0.2 + Math.random() * 0.35));
     if (Math.abs(bot.goal - bot.x) < 40 * S) bot.dir *= -1, bot.goal = pick();
   }
 
