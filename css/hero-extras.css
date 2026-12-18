@@ -1,0 +1,56 @@
+/* ════════════════════════════════════════════════════════════════════
+   hero-extras.css: the hero's "New" box (a little TV playing the newest
+   project) and the lane where Pixel drives and says hi; the build-link
+   highlight on project cards. Works in both themes.
+   ════════════════════════════════════════════════════════════════════ */
+
+:root { --new-pink: #e48ba1; }
+
+/* ─── "New" box: a window with a blinking pink bar and a small TV ─── */
+.new-box {
+  position: absolute;
+  top: 292px;
+  right: max(8px, calc(50% - 690px));
+  width: 300px;
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  z-index: 2;
+  outline: 2px solid var(--new-pink);
+  outline-offset: 3px;
+  animation: new-glow 1.6s steps(1) infinite;
+}
+.new-box .win-bar { background: var(--new-pink); color: #1e1e1e; font: 19px/24px var(--pixel); }
+.new-box .win-bar span { margin-left: auto; opacity: 0.7; }
+.new-tag { background: #1e1e1e; color: var(--new-pink); padding: 0 5px; margin-right: 4px; font-weight: 400; animation: new-blink 1s steps(1) infinite; }
+.new-body { display: block; padding: 12px 12px 10px; background: var(--paper); }
+.new-caption { display: block; margin-top: 10px; font: 400 13px/1.45 'JetBrains Mono', monospace; color: var(--ink2); }
+.new-caption b { color: var(--ink); font-weight: 600; }
+.new-go { display: block; margin-top: 4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.new-box:hover .new-go { color: var(--magenta); }
+.new-box:hover { outline-color: var(--magenta); }
+@keyframes new-blink { 50% { visibility: hidden; } }
+@keyframes new-glow { 50% { outline-color: transparent; } }
+
+/* the TV: a dark body, a rounded screen, two knobs and a speaker grille */
+.tv { display: flex; gap: 8px; padding: 9px; background: #2b2b2b; border: 1px solid #1e1e1e; border-radius: 10px; position: relative; }
+.tv::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -7px; height: 6px; background: #1e1e1e; border-radius: 0 0 4px 4px; }
+.tv-screen { flex: 1; aspect-ratio: 16 / 9; border-radius: 12px / 16px; overflow: hidden; background: #0c0c0c; box-shadow: inset 0 0 0 2px #111, inset 0 0 18px rgba(0,0,0,0.8); }
+.tv-screen video { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.1); }
+.tv-side { width: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.tv-side i { width: 14px; height: 14px; border-radius: 50%; background: #9a9a9a; box-shadow: inset -2px -2px 0 #6b6b6b; }
+.tv-side em { width: 18px; flex: 1; margin-top: 4px; background: repeating-linear-gradient(#555 0 2px, transparent 2px 5px); }
+
+@media (max-width: 1319px) {
+  .new-box { position: relative; top: auto; right: auto; margin: 22px auto 0; }
+}
+
+/* ─── the lane under the hero: Pixel drives here ─── */
+.rover-lane { position: relative; height: 215px; margin-top: 4px; }
+@media (max-width: 1099px) { .rover-lane { height: 180px; } }
+.rover-lane canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 600px) { .rover-lane { height: 150px; } }
+
+/* ─── project cards: the build link highlighted in the card's own colour ─── */
+.project-link.hl, #lab .project-link.hl { background: var(--ex); border-color: var(--ex); color: #1e1e1e; }
+.project-link.hl:hover, #lab .project-link.hl:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }

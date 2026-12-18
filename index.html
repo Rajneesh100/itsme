@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=2"/>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2"/>
 <meta name="theme-color" content="#fefefe"/>
+<script>/* the saved theme, set before first paint */try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <script>/* hero swarm: hide the solid name before first paint; js/swarm.js draws it as dots. Falls back to the text after 3 s. */
 try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObserver){var d=document.documentElement;d.classList.add('swarm-pending');setTimeout(function(){d.classList.remove('swarm-pending')},3000)}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -20,6 +21,8 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="css/style.css"/>
 <link rel="stylesheet" href="css/typesafe.css"/>
+<link rel="stylesheet" href="css/dark.css"/>
+<link rel="stylesheet" href="css/hero-extras.css"/>
 </head>
 <body>
 
@@ -42,6 +45,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
     <li><a href="#lab" class="lab-link">After Hours</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#education">Education</a></li>
+    <li><button type="button" class="theme-toggle" aria-pressed="false">Dark</button></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
@@ -56,6 +60,17 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
       <span class="news-bar">Workbench · Now</span>
       <span class="news-body">Turning old smartphones into robot brains</span>
       <span class="news-link">Read now.md</span>
+    </a>
+
+    <a class="win new-box" href="#lab" data-go="rover" aria-label="New: Pixel, a tracked robot with a phone for its senses. Go to the project">
+      <span class="win-bar"><b class="new-tag">NEW</b> latest <span>01 / 07</span></span>
+      <span class="new-body">
+        <span class="tv" aria-hidden="true">
+          <span class="tv-screen"><video src="assets/projects/pixel-teaser.mp4" poster="assets/projects/pixel-teaser.jpg" muted loop playsinline autoplay preload="metadata"></video></span>
+          <span class="tv-side"><i></i><i></i><em></em></span>
+        </span>
+        <span class="new-caption"><b>Pixel</b> · a tracked robot with a phone for its senses <span class="new-go">see it ↓</span></span>
+      </span>
     </a>
     <div class="hero-tag">
       <span class="dot"></span>
@@ -94,6 +109,10 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
         <span class="stat-label">Side projects in 2026</span>
       </div>
     </div>
+    </div>
+
+    <div class="rover-lane" aria-label="Pixel, my robot, driving along and saying hi. Click it to see the project.">
+      <canvas id="rover-lane"></canvas>
     </div>
 
   </div>
@@ -360,7 +379,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
     <div class="exhibits">
 
       <!-- PIXEL -->
-      <article class="exhibit fade-in" data-cat="robotics" data-bg="rover" style="--ex: #ff6a00">
+      <article class="exhibit fade-in" data-cat="robotics" data-bg="rover" style="--ex: #EB6B27">
         <div class="ex-media">
           <div class="ex-window">
             <div class="ex-chrome">
@@ -382,7 +401,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
         <div class="ex-body">
           <div class="ex-kicker"><span class="ex-index">01 / 07</span> Robotics · Embodied AI · RL</div>
           <h3 class="ex-name">Pixel</h3>
-          <p class="ex-tagline">A 3D-printed tracked home robot that uses a phone as its camera, IMU, microphone and speaker. It drives around the house, talks back, remembers places, and goes after objects you name.</p>
+          <p class="ex-tagline">A 3D-printed tracked robot with a 4-DOF arm that uses a phone as its camera, IMU, microphone and speaker. It drives around the house, talks back, remembers places, and goes after objects you name.</p>
           <div class="ex-note">
             <span class="ex-note-label">The spark</span>
             <p>Robots usually start with a shopping list of sensors. A phone already has a camera, an IMU, a mic and a speaker, so the rest is a printed body, one ESP32 and an L298N. Light models can run on the phone itself; heavier ones are served over Tailscale from local hardware.</p>
@@ -402,7 +421,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           </div>
           <div class="project-links">
             <a href="https://github.com/Rajneesh100/pixel" class="project-link" target="_blank" rel="noopener">⌥ GitHub</a>
-            <a href="pixel/" class="project-link">◎ 3D model + build</a>
+            <a href="pixel/" class="project-link hl">◎ 3D model + build</a>
             <button class="project-link" data-full="assets/projects/pixel-wiring.jpg">◱ Wiring</button>
           </div>
         </div>
@@ -988,6 +1007,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
   <div class="lb-body"></div>
 </dialog>
 
+<script src="js/theme.js" defer></script>
 <script src="js/core.js" defer></script>
 <script src="js/world.js" defer></script>
 <script src="js/pets.js" defer></script>
@@ -997,5 +1017,6 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
 <script src="js/demos.js" defer></script>
 <script src="js/typesafe.js" defer></script>
 <script src="js/swarm.js" defer></script>
+<script src="js/hero-rover.js" defer></script>
 </body>
 </html>

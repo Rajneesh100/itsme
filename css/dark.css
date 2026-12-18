@@ -1,0 +1,64 @@
+/* ════════════════════════════════════════════════════════════════════
+   dark.css: the dark mode of the "System One" theme, loaded after
+   typesafe.css. The paper areas turn dark; the pink, green and night
+   bands keep their own colours and their dark ink. Switched by
+   js/theme.js (the Dark / Light button in the nav), remembered per browser.
+   ════════════════════════════════════════════════════════════════════ */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121212;
+  --ink: #ececec;
+  --ink2: #c2c2c2;
+  --mute: #8f8f8f;
+  --rule: rgba(236,236,236,0.22);
+  --gray: #2b2b2b;
+  --night: #1e1e1e;
+  --bg: var(--paper); --bg2: #1a1a1a; --bg3: #161616; --surface: #222222;
+  --border: var(--rule); --text: var(--ink); --dim: var(--ink2); --muted: var(--mute); --accent: var(--ink);
+  --dots-ink: radial-gradient(rgba(236,236,236,0.32) 0.9px, transparent 1.3px) 0 0 / 6px 6px;
+  --dots-paper: radial-gradient(rgba(18,18,18,0.3) 0.9px, transparent 1.3px) 0 0 / 6px 6px;
+}
+
+/* bands that keep their light-theme ink: the pink contact band, the green achievements band, the night After Hours
+   band (it already is dark), and the pink desk round the hero windows */
+:root[data-theme="dark"] #contact,
+:root[data-theme="dark"] #achievements,
+:root[data-theme="dark"] #lab,
+:root[data-theme="dark"] .skill-group.exploring {
+  --paper: #fefefe;
+  --ink: #1e1e1e;
+  --ink2: #3d3d3d;
+  --mute: #6b6b6b;
+  --rule: rgba(30,30,30,0.22);
+  --dots-ink: radial-gradient(rgba(30,30,30,0.5) 0.9px, transparent 1.3px) 0 0 / 6px 6px;
+}
+:root[data-theme="dark"] #lab { --night: #1e1e1e; }
+
+/* the hero's cloud picture is white paper with pink and blue clouds: invert it and turn the hue back, so the paper
+   goes black and the clouds keep their colours */
+:root[data-theme="dark"] .sky { filter: invert(1) hue-rotate(180deg); opacity: 0.6;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+
+/* lines drawn in fixed dark ink in typesafe.css */
+:root[data-theme="dark"] .exp-item { border-top-color: var(--rule); }
+:root[data-theme="dark"] .exp-item:last-child { border-bottom-color: var(--rule); }
+:root[data-theme="dark"] .exp-grid.pinned .exp-item { border-left-color: rgba(236,236,236,0.3); }
+:root[data-theme="dark"] .exp-grid.pinned .exp-item.done,
+:root[data-theme="dark"] .exp-grid.pinned .exp-item.on { border-left-color: var(--ink); }
+
+/* the theme button: a nav box like the links beside it */
+.theme-toggle {
+  display: block;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 17px/1 var(--sans);
+  letter-spacing: -0.01em;
+  padding: 7px 9px;
+}
+.theme-toggle:hover { background: var(--ink); color: var(--paper); }
+.theme-toggle .tt-icon { margin-right: 5px; }
+@media (max-width: 600px) { .theme-toggle .tt-word { display: none; } .theme-toggle .tt-icon { margin-right: 0; } }

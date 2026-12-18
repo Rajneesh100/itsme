@@ -1,143 +1,208 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Pixel · Rajneesh Kumar</title>
-<meta name="description" content="Pixel: a 3D-printed tracked home robot that uses a phone as its camera, IMU, microphone and speaker. Perception and mapping run locally on bare metal.">
-<meta property="og:title" content="Pixel">
-<meta property="og:description" content="A home robot that sees, hears and finds its way with a phone's sensors. Printed body, one ESP32, local perception, a policy trained in MuJoCo.">
-<meta property="og:image" content="../assets/projects/pixel-poster.jpg">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="description" content="Pixel: a 3D-printed tracked robot with a 4-DOF arm that uses a phone as its camera, IMU, microphone, speaker and face. Film, uncut footage, how it works, 3D models and parts."/>
+<meta property="og:title" content="Pixel"/>
+<meta property="og:description" content="A tracked robot with a 4-DOF arm and a phone for its senses. Film, uncut footage, build guide."/>
+<meta property="og:image" content="https://rajneesh100.github.io/itsme/assets/projects/pixel-poster.jpg"/>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2"/>
+<meta name="theme-color" content="#fefefe"/>
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<link rel="stylesheet" href="../css/typesafe.css"/>
+<link rel="stylesheet" href="../css/dark.css"/>
 <style>
-:root{--bg:#0a0a0f;--card:#13131c;--line:#24243a;--text:#e2e8f0;--dim:#94a3b8;--mute:#64748b;--ex:#ff6a00}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Inter Tight",-apple-system,BlinkMacSystemFont,sans-serif}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-.mono{font-family:"JetBrains Mono",monospace}
-nav{padding:22px 0;font:500 13px "JetBrains Mono",monospace;color:var(--dim)}
-nav a{text-decoration:none}nav a:hover{color:var(--ex)}
-header{padding:34px 0 26px}
-.kicker{font:700 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ex)}
-h1{font:800 clamp(36px,6vw,64px)/1.02 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:14px 0 16px;max-width:900px}
-.lead{font-size:19px;color:#c4cbd6;max-width:720px;margin:0}
-video{width:100%;display:block;border-radius:14px;background:#000;border:1px solid var(--line)}
-.film{padding:18px 0 34px}
-.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.fact b{display:block;font:700 22px "JetBrains Mono",monospace;color:var(--ex)}
-.fact span{color:var(--dim);font-size:14px}
-section{padding:40px 0;border-top:1px solid var(--line)}
-h2{font:800 30px "Bricolage Grotesque",sans-serif;margin:0 0 6px;letter-spacing:-.01em}
-.sub{color:var(--dim);margin:0 0 24px;max-width:760px}
-.tech{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.t{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.t img,.t video{width:100%;display:block;border:0;border-radius:0;background:#000;max-height:330px;object-fit:contain}
-.t div{padding:16px 18px}
-.t h3{margin:0 0 4px;font-size:18px}.t p{margin:0;color:var(--dim);font-size:15px}
-.t .num{font:700 12px "JetBrains Mono",monospace;color:var(--ex);letter-spacing:.1em}
-.wide{grid-column:1/-1;display:grid;grid-template-columns:1.6fr 1fr;align-items:center}
-.wide img,.wide video{max-height:none;height:100%;object-fit:cover}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:transform .15s,border-color .15s}
-.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ex) 55%,transparent)}
-.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0 0 12px;color:var(--dim);font-size:15px}
-.card .meta{font:500 13px "JetBrains Mono",monospace;color:var(--ex)}
-.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--line)}
-ol.oops{padding-left:22px;margin:0;color:#c4cbd6}ol.oops li{margin:0 0 10px}ol.oops b{color:var(--text)}
-.parts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.parts h3{font:700 13px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.parts ul{list-style:none;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.parts li{display:flex;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--line);font:14px "JetBrains Mono",monospace}
-.parts li:last-child{border-bottom:0}.parts li span{color:var(--mute)}
-.parts a{text-decoration:none}.parts a:hover{color:var(--ex)}
-footer{padding:30px 0 60px;color:var(--mute);font:13px "JetBrains Mono",monospace;border-top:1px solid var(--line)}
-@media (max-width:820px){.wide{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.tech{grid-template-columns:1fr}.photos{grid-template-columns:1fr 1fr}.parts{grid-template-columns:1fr}}
-</style></head>
+.px { max-width: 1180px; margin: 0 auto; }
+.px-hero { padding: 120px 40px 40px; }
+.px-kicker { display: inline-flex; gap: 0; font: 17px/22px var(--pixel); margin-bottom: 18px; }
+.px-kicker span { background: var(--ink); color: var(--paper); padding: 0 7px; }
+.px-kicker em { font-style: normal; background: var(--pink); color: #1e1e1e; padding: 0 7px; }
+.px-name { font: 500 clamp(72px, 11vw, 168px)/0.86 var(--sans); letter-spacing: -0.06em; color: var(--ink); margin: 0 0 22px; }
+.px-name i { font-style: normal; color: var(--magenta); }
+.px-lead { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; color: var(--ink2); max-width: 820px; margin: 0 0 26px; }
+.px-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+.px-links a { font: 500 17px/1 var(--sans); padding: 9px 12px; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; }
+.px-links a:hover { background: var(--ink); color: var(--paper); }
+.px-links a.main { background: var(--ink); color: var(--paper); }
+.px-links a.main:hover { background: var(--magenta); border-color: var(--magenta); }
+.win video, .win img { display: block; width: 100%; height: auto; background: #0c0c0c; }
+.px-card > img { height: 300px; object-fit: contain; }
+.win-body.pad { padding: 16px 18px 18px; }
+.px-stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--ink); margin-top: 22px; }
+.px-stats > div { padding: 16px 18px; border-right: 1px solid var(--ink); }
+.px-stats > div:last-child { border-right: 0; }
+.px-stats b { display: block; font: 500 34px/1.05 var(--sans); letter-spacing: -0.03em; color: var(--ink); }
+.px-stats span { font: 400 12px/1.4 'JetBrains Mono', monospace; color: var(--ink2); }
+.px-sec { padding: 72px 40px; }
+.px-sec .section-header { margin-bottom: 40px; }
+.px-sub { font-size: 17px; line-height: 1.55; color: var(--ink2); max-width: 780px; margin: -16px auto 36px; text-align: center; }
+.px-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.px-grid .wide { grid-column: 1 / -1; }
+.px-card h3 { font: 500 24px/1.15 var(--sans); letter-spacing: -0.03em; color: var(--ink); margin: 0 0 8px; }
+.px-card p { font-size: 15px; line-height: 1.6; color: var(--ink2); margin: 0; }
+.px-wide { display: grid; grid-template-columns: 1.55fr 1fr; }
+.px-wide > :first-child { border-right: 1px solid var(--ink); }
+.px-uncut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.px-uncut video { aspect-ratio: 478 / 850; object-fit: contain; }
+.px-uncut .win-body.pad { padding: 12px 14px 14px; }
+.px-uncut p { font-size: 14px; line-height: 1.55; color: var(--ink2); margin: 0; }
+.px-viewers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+.px-viewers a { display: block; text-decoration: none; }
+.px-viewers a:hover .win-bar { background: var(--magenta); }
+.px-viewers .meta { font: 400 12px/1 'JetBrains Mono', monospace; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.px-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.px-photos img { aspect-ratio: 3 / 4; object-fit: cover; }
+.px-oops { max-width: 860px; margin: 0 auto; padding-left: 22px; color: var(--ink2); font-size: 17px; line-height: 1.55; }
+.px-oops li { margin-bottom: 12px; }
+.px-oops b { color: var(--ink); font-weight: 600; }
+.px-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.px-parts ul { list-style: none; margin: 0; padding: 0; }
+.px-parts li { display: flex; justify-content: space-between; padding: 7px 14px; border-bottom: 1px solid var(--rule); font: 13px/1.4 'JetBrains Mono', monospace; }
+.px-parts li:last-child { border-bottom: 0; }
+.px-parts li span { color: var(--mute); }
+.px-parts a { color: var(--ink); text-decoration: none; }
+.px-parts a:hover { color: var(--magenta); }
+.px-band { background: var(--pink); color: #1e1e1e; }
+.px-band .section-title, .px-band .px-sub { color: #1e1e1e; }
+footer a { color: inherit; }
+@media (max-width: 900px) {
+  .px-grid, .px-wide, .px-parts { grid-template-columns: 1fr; }
+  .px-wide > :first-child { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .px-uncut { grid-template-columns: 1fr 1fr; }
+  .px-stats { grid-template-columns: 1fr 1fr; }
+  .px-stats > div:nth-child(2) { border-right: 0; }
+  .px-stats > div:nth-child(-n+2) { border-bottom: 1px solid var(--ink); }
+  .px-photos { grid-template-columns: 1fr 1fr; }
+  .px-hero, .px-sec { padding-left: 18px; padding-right: 18px; }
+}
+</style>
+</head>
 <body>
-<div class="wrap">
-<nav><a href="../#lab">&larr; rajneesh100.github.io/itsme</a> &nbsp;·&nbsp; <a href="https://github.com/Rajneesh100/pixel">source and build guide on GitHub</a></nav>
-<header>
-  <div class="kicker">After hours · Pixel</div>
-  <h1>Pixel: a home robot that sees, hears and finds its way with a phone's sensors.</h1>
-  <p class="lead">A 3D-printed tracked robot. The phone gives it a camera, an IMU, a microphone and a speaker; one ESP32 drives the tracks and a
-  4-servo arm. Light models can run on the phone itself; more capable ones are served over Tailscale from local hardware. No lidar, no wheel encoders.</p>
-</header>
 
-<div class="film">
-  <video src="../assets/projects/pixel-film.mp4" poster="../assets/projects/pixel-poster.jpg" controls playsinline preload="metadata"></video>
-  <div class="facts">
-    <div class="fact"><b>0</b><span>wheel encoders: the floor is the odometer</span></div>
-    <div class="fact"><b>3&ndash;4&deg;</b><span>turn error, closed on the phone's IMU</span></div>
-    <div class="fact"><b>7.9:1</b><span>printed gearbox under the arm, AS5600 on the output</span></div>
-    <div class="fact"><b>95%</b><span>seek-and-hit success in MuJoCo after 82k steps</span></div>
-  </div>
-</div>
+<nav>
+  <a class="nav-logo" href="../" style="text-decoration:none">RK<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#film">Film</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#uncut">Uncut footage</a></li>
+    <li><a href="#viewers">3D</a></li>
+    <li><a href="#parts">Parts</a></li>
+    <li><a href="https://github.com/Rajneesh100/pixel">GitHub</a></li>
+    <li><button type="button" class="theme-toggle" aria-pressed="false">Dark</button></li>
+    <li><a href="../#lab">Portfolio</a></li>
+  </ul>
+</nav>
 
-<section id="tech">
-  <h2>How it gets around with almost no hardware</h2>
-  <p class="sub">Everything below uses only the robot's own sensors: the phone's camera and rotation sensor. Heavier models are served
-  over Tailscale from local hardware; light ones can run on the phone.</p>
-  <div class="tech">
-    <div class="t"><img src="media/vo.jpg" alt="Floor points tracked between two frames, and the same points on the floor plane from above"><div><span class="num">ODOMETRY</span><h3>The floor is the wheel encoder</h3>
-      <p>ORB features on the floor, projected onto the floor plane from the camera's known height, give the distance travelled. Between the two frames shown: 13.8 cm, with 281 floor points agreeing. One second at 85% power measured 24.6 cm and 24.4 cm in two runs.</p></div></div>
-    <div class="t"><img src="media/depth.jpg" alt="Camera frame and its depth map: the box is nearer, the bowl farther"><div><span class="num">OBSTACLES</span><h3>Depth from a single camera</h3>
-      <p>Depth Anything V2 turns every frame into a depth map: here the box reads nearer than the bowl. The robot splits it into left, centre and right; when something is close ahead it eases off and turns toward the most open side.</p></div></div>
-    <div class="t"><img src="media/ground.jpg" alt="The vision-language model pointing at the bowl"><div><span class="num">OBJECTS</span><h3>Point at anything by name</h3>
-      <p>A 4-bit vision-language model (Qwen3-VL 4B), served over Tailscale from a local GPU, answers a name with a point in the picture. Asked for "bowl" on this frame, it returned (0.536, 0.587): the mark shown.</p></div></div>
-    <div class="t"><div><span class="num">HEADING</span><h3>The phone's IMU is the compass</h3>
-      <p>The motors either stick or spin fast, so turns come in short bursts, each measured by the game rotation vector. Android kept killing the sensor app to save memory, so a small native program now reads the sensor directly, as root. Turns land within 3&ndash;4&deg;.</p>
-      <p style="margin-top:12px">Heading plus floor odometry give a small map: it can remember a spot by name, wander off, and drive back to it.</p></div></div>
-    <div class="t"><div><span class="num">VOICE</span><h3>It talks back</h3>
-      <p>Whisper turns speech into text, Dolphin 3 (8B), a local LLM, decides what to say and do, and Kokoro speaks it through the phone. It ignores its own voice, so it doesn't answer itself.</p></div></div>
-    <div class="t wide"><video src="../assets/projects/pixel-sim.mp4" poster="../assets/projects/pixel-sim.jpg" muted loop playsinline autoplay></video><div><span class="num">LEARNING</span><h3>A policy trained in MuJoCo</h3>
-      <p>A planar model of the rover with the real camera's field of view and the real track speeds. PPO with eight parallel environments, a 64&times;64 network, observations of the target's bearing and range when it is in view, and two track speeds as actions. It learns to search by turning, then line up and hit: 95% success after 82k steps, 100% at 1.5M.</p></div></div>
-    <div class="t wide"><img src="../assets/projects/pixel-wiring.jpg" alt="Wiring: laptop over Tailscale, phone, ESP32-S3, L298N, battery, servos, arm-base gearbox and motors"><div><span class="num">ELECTRICAL</span><h3>One board, one driver, one phone</h3>
-      <p>Models reach the phone over Tailscale; the phone talks to the ESP32-S3 over its own Wi-Fi hotspot, by UDP. The board drives the tracks through an L298N and the arm's four MG90S servos, and stops by itself 0.4 s after the last order, so a dropped link never leaves it running.</p></div></div>
+<section class="px-hero" id="film">
+  <div class="px">
+    <div class="px-kicker"><span>After Hours · 01 / 07</span><em>Robotics · Embodied AI · RL</em></div>
+    <h1 class="px-name">Pixel<i>.</i></h1>
+    <p class="px-lead">A 3D-printed tracked robot with a 4-DOF arm. A phone gives it a camera, an IMU, a microphone and a speaker;
+    one ESP32-S3 drives the tracks and the arm. Light models can run on the phone itself; more capable ones are served over
+    Tailscale from local hardware. No lidar, no wheel encoders.</p>
+    <div class="px-links">
+      <a class="main" href="https://github.com/Rajneesh100/pixel">⌥ Source and build guide</a>
+      <a href="#uncut">▶ Uncut footage</a>
+      <a href="#viewers">◎ 3D models</a>
+    </div>
+    <div class="win">
+      <div class="win-bar">pixel ~ film <span>2:38</span></div>
+      <video src="../assets/projects/pixel-film.mp4" poster="../assets/projects/pixel-poster.jpg" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="px-stats">
+      <div><b>0</b><span>wheel encoders: the floor is the odometer</span></div>
+      <div><b>3–4°</b><span>turn error, closed on the phone's IMU</span></div>
+      <div><b>7.9:1</b><span>printed gearbox under the arm, AS5600 on the output</span></div>
+      <div><b>95 %</b><span>seek-and-hit success in MuJoCo after 82k steps</span></div>
+    </div>
   </div>
 </section>
 
-<section id="viewers">
-  <h2>Look at it in 3D</h2>
-  <p class="sub">Every part was modelled in Python (build123d) and checked in these viewers before printing. Drag to turn, scroll to zoom.</p>
-  <div class="cards">
-<a class="card" href="3d/with_arm.html"><h3>The rover with its arm</h3><p>Tracks, battery box, phone holder and the 4-servo arm on its geared base. Move the arm with the sliders; any part it would hit turns red.</p><span class="meta">open the 3D viewer &rarr; 3.4 MB</span></a>
-<a class="card" href="3d/as_built.html"><h3>The rover as printed</h3><p>Every printed part on the robot today. Tick boxes show or hide each one.</p><span class="meta">open the 3D viewer &rarr; 3.4 MB</span></a>
-<a class="card" href="3d/arm.html"><h3>The arm</h3><p>Shoulder, elbow, wrist and gripper on MG90S servos, with pose sliders and a pull-apart view.</p><span class="meta">open the 3D viewer &rarr; 878 KB</span></a>
-<a class="card" href="3d/hand.html"><h3>The gripper</h3><p>The rack-and-pinion gripper on its own.</p><span class="meta">open the 3D viewer &rarr; 156 KB</span></a>
-<a class="card" href="3d/clean_concept.html"><h3>The clean redesign (concept)</h3><p>The body redrawn from scratch: one-piece chassis, better chain and sprocket, a holder for any phone. Not built yet.</p><span class="meta">open the 3D viewer &rarr; 8.4 MB</span></a>
+<section class="px-sec" id="how">
+  <div class="px">
+    <div class="section-header"><span class="section-num">01.</span><h2 class="section-title">How it works</h2></div>
+    <p class="px-sub">Only the robot's own sensors: the phone's camera and rotation sensor. Heavier models are served over Tailscale
+    from local hardware; light ones can run on the phone.</p>
+    <div class="px-grid">
+<div class="win px-card"><div class="win-bar">Odometry</div><img src="media/vo.jpg" alt="Floor points tracked between two frames, and the same points on the floor plane from above" loading="lazy"><div class="win-body pad"><h3>The floor is the wheel encoder</h3><p>ORB features on the floor, projected onto the floor plane from the camera's known height, give the distance travelled. Between the two frames shown: 13.8 cm, with 281 floor points agreeing. One second at 85 % power measured 24.6 cm and 24.4 cm in two runs.</p></div></div>
+<div class="win px-card"><div class="win-bar">Obstacles</div><img src="media/depth.jpg" alt="Camera frame and its depth map: the box is nearer, the bowl farther" loading="lazy"><div class="win-body pad"><h3>Depth from a single camera</h3><p>Depth Anything V2 turns every frame into a depth map: here the box reads nearer than the bowl. The robot splits it into left, centre and right; when something is close ahead it eases off and turns toward the most open side.</p></div></div>
+<div class="win px-card"><div class="win-bar">Objects</div><img src="media/ground.jpg" alt="The vision-language model pointing at the bowl" loading="lazy"><div class="win-body pad"><h3>Point at anything by name</h3><p>A 4-bit vision-language model (Qwen3-VL 4B), served over Tailscale from a local GPU, answers a name with a point in the picture. Asked for "bowl" on this frame, it returned (0.536, 0.587): the mark shown.</p></div></div>
+<div class="win px-card"><div class="win-bar">Heading</div><div class="win-body pad"><h3>The phone's IMU is the compass</h3><p>The motors either stick or spin fast, so turns come in short bursts, each measured by the game rotation vector, read natively as root. Turns land within 3–4°. Heading plus floor odometry give a small map: it can remember a spot by name, wander off, and drive back to it.</p></div></div>
+<div class="win px-card"><div class="win-bar">Voice</div><div class="win-body pad"><h3>It talks back</h3><p>Whisper turns speech into text, Dolphin 3 (8B), a local LLM, decides what to say and do, and Kokoro speaks it through the phone. It ignores its own voice, so it does not answer itself.</p></div></div>
+<div class="win px-card wide"><div class="win-bar">Learning <span>MuJoCo · PPO</span></div><div class="px-wide"><video src="../assets/projects/pixel-sim.mp4" poster="../assets/projects/pixel-sim.jpg" muted loop playsinline autoplay></video><div class="win-body pad"><h3>A search policy trained in simulation</h3><p>A planar model of the robot with the real camera's field of view and the real track speeds. PPO with eight parallel environments, a 64 × 64 network, observations of the target's bearing and range when it is in view, and two track speeds as actions. It learns to search by turning, then line up and hit: 95 % success after 82k steps, 100 % at 1.5M.</p></div></div></div>
+<div class="win px-card wide"><div class="win-bar">Electrical <span>ESP32-S3 · L298N</span></div><div class="px-wide"><img src="../assets/projects/pixel-wiring.jpg" alt="Wiring: laptop over Tailscale, phone, ESP32-S3, L298N, battery, servos, arm-base gearbox and motors" loading="lazy"><div class="win-body pad"><h3>One board, one driver, one phone</h3><p>Models reach the phone over Tailscale; the phone talks to the ESP32-S3 over its own Wi-Fi hotspot, by UDP. The board drives the tracks through an L298N and the arm's four MG90S servos, and stops by itself 0.4 s after the last order, so a dropped link never leaves it running.</p></div></div></div>
+    </div>
   </div>
 </section>
 
-<section id="photos">
-  <h2>The real one</h2>
-  <div class="photos">
-    <img src="media/front.jpg" alt="The rover from the front: phone in its holder, tracks and the yellow arm">
-    <img src="media/arm.jpg" alt="The 4-servo arm on its geared base">
-    <img src="media/face_top.jpg" alt="The phone showing the rover's face, seen from above">
-    <img src="media/pins.jpg" alt="Printed snap pins for the tracks">
+<section class="px-sec px-band" id="uncut">
+  <div class="px">
+    <div class="section-header"><span class="section-num">02.</span><h2 class="section-title">Uncut footage</h2></div>
+    <p class="px-sub">Straight from the phone that filmed them: no cuts, no edits, original sound. The film above is cut from the first two.</p>
+    <div class="px-uncut">
+<div class="win"><div class="win-bar">find the bottle, part 1 <span>2:00</span></div><video src="media/uncut/find-the-bottle-1.mp4" poster="media/uncut/find-the-bottle-1.jpg" controls playsinline preload="none"></video><div class="win-body pad"><p>Asked to find a bottle that starts out of view. It says it sees nothing, is asked to turn round, turns on the IMU, describes the shelf and the floor, and takes a correction of 10° right.</p></div></div>
+<div class="win"><div class="win-bar">find the bottle, part 2 <span>0:21</span></div><video src="media/uncut/find-the-bottle-2.mp4" poster="media/uncut/find-the-bottle-2.jpg" controls playsinline preload="none"></video><div class="win-body pad"><p>It has the bottle dead ahead and asks to go; told yes, it lines up and drives into it.</p></div></div>
+<div class="win"><div class="win-bar">follow a bottle <span>0:25</span></div><video src="media/uncut/follow-a-bottle.mp4" poster="media/uncut/follow-a-bottle.jpg" controls playsinline preload="none"></video><div class="win-body pad"><p>The object follower running on the phone alone: an SSD detector 10 times a second drives the tracks toward a bottle. Part way through, its live page on the laptop.</p></div></div>
+<div class="win"><div class="win-bar">the face <span>0:06</span></div><video src="media/uncut/face.mp4" poster="media/uncut/face.jpg" controls playsinline preload="none"></video><div class="win-body pad"><p>The phone as the robot's face: the eyes look around by themselves. No sound.</p></div></div>
+<div class="win"><div class="win-bar">printing <span>0:02</span></div><video src="media/uncut/printing.mp4" poster="media/uncut/printing.jpg" controls playsinline preload="none"></video><div class="win-body pad"><p>Arm parts on the printer.</p></div></div>
+    </div>
   </div>
 </section>
 
-<section id="oops">
-  <h2>What went wrong on the way</h2>
-  <ol class="oops">
-    <li><b>Burned the first motor driver</b> by wiring from a guessed pin order.</li>
-    <li><b>The chain jumped off the sprocket</b> at speed. Small printed guards at the ends fixed it.</li>
-    <li><b>The phone can't think.</b> 1.8 GB of memory runs one tiny model at a time, so the heavier models are served over Tailscale and the phone became the sensor head.</li>
-    <li><b>A driving model trained on other robots</b> ignored the furniture here. A depth reflex now keeps it in open space.</li>
-    <li><b>The motors are all or nothing.</b> Below a point the tracks stick; above it they spin fast and blur the camera. Hence the measured bursts.</li>
-    <li><b>Android kept killing the sensor app.</b> A native reader running as root fixed it.</li>
-    <li><b>It heard its own voice</b> and answered itself. It now ignores its own lines.</li>
-  </ol>
+<section class="px-sec" id="viewers">
+  <div class="px">
+    <div class="section-header"><span class="section-num">03.</span><h2 class="section-title">Look at it in 3D</h2></div>
+    <p class="px-sub">Every part was modelled in Python (build123d) and checked in these viewers before printing. Drag to turn, scroll to zoom.</p>
+    <div class="px-viewers">
+<a href="3d/with_arm.html"><div class="win"><div class="win-bar">The rover with its arm</div><div class="win-body pad"><p class="px-sub" style="margin:0 0 12px;text-align:left;font-size:15px">Tracks, battery box, phone holder and the 4-servo arm on its geared base. Move the arm with the sliders; any part it would hit turns red.</p><span class="meta">open the 3D viewer → 3.4 MB</span></div></div></a>
+<a href="3d/as_built.html"><div class="win"><div class="win-bar">The rover as printed</div><div class="win-body pad"><p class="px-sub" style="margin:0 0 12px;text-align:left;font-size:15px">Every printed part on the robot today. Tick boxes show or hide each one.</p><span class="meta">open the 3D viewer → 3.4 MB</span></div></div></a>
+<a href="3d/arm.html"><div class="win"><div class="win-bar">The arm</div><div class="win-body pad"><p class="px-sub" style="margin:0 0 12px;text-align:left;font-size:15px">Shoulder, elbow, wrist and gripper on MG90S servos, with pose sliders and a pull-apart view.</p><span class="meta">open the 3D viewer → 878 KB</span></div></div></a>
+<a href="3d/hand.html"><div class="win"><div class="win-bar">The gripper</div><div class="win-body pad"><p class="px-sub" style="margin:0 0 12px;text-align:left;font-size:15px">The rack-and-pinion gripper on its own.</p><span class="meta">open the 3D viewer → 156 KB</span></div></div></a>
+<a href="3d/clean_concept.html"><div class="win"><div class="win-bar">The clean redesign (concept)</div><div class="win-body pad"><p class="px-sub" style="margin:0 0 12px;text-align:left;font-size:15px">The body redrawn from scratch: one-piece chassis, better chain and sprocket, a holder for any phone. Not built yet.</p><span class="meta">open the 3D viewer → 8.4 MB</span></div></div></a>
+    </div>
+  </div>
 </section>
 
-<section id="parts">
-  <h2>Print your own</h2>
-  <p class="sub">STL files of the parts on the robot. The tracks are 39 links a side that click together; the arm uses MG90S servos. Everything to build one, with guides, is in the <a href="https://github.com/Rajneesh100/pixel">pixel repo</a>.</p>
-  <div class="parts">
-    <div><h3>Rover</h3><ul>
+<section class="px-sec" id="photos">
+  <div class="px">
+    <div class="section-header"><span class="section-num">04.</span><h2 class="section-title">The real one</h2></div>
+    <div class="px-photos">
+      <div class="win"><div class="win-bar">front</div><img src="media/front.jpg" alt="The robot from the front: phone in its holder, tracks and the yellow arm" loading="lazy"></div>
+      <div class="win"><div class="win-bar">arm</div><img src="media/arm.jpg" alt="The 4-servo arm on its geared base" loading="lazy"></div>
+      <div class="win"><div class="win-bar">face</div><img src="media/face_top.jpg" alt="The phone showing the robot's face, seen from above" loading="lazy"></div>
+      <div class="win"><div class="win-bar">track pins</div><img src="media/pins.jpg" alt="Printed snap pins for the tracks" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="px-sec" id="oops">
+  <div class="px">
+    <div class="section-header"><span class="section-num">05.</span><h2 class="section-title">What went wrong on the way</h2></div>
+    <ol class="px-oops">
+      <li><b>Burned the first motor driver</b> by wiring from a guessed pin order.</li>
+      <li><b>The chain jumped off the sprocket</b> at speed. Small printed guards at the ends fixed it.</li>
+      <li><b>The phone can't think.</b> 1.8 GB of memory runs one tiny model at a time, so the heavier models are served over Tailscale and the phone became the sensor head.</li>
+      <li><b>A driving model trained on other robots</b> ignored the furniture here. A depth reflex now keeps it in open space.</li>
+      <li><b>The motors are all or nothing.</b> Below a point the tracks stick; above it they spin fast and blur the camera. Hence the measured bursts.</li>
+      <li><b>Android kept killing the sensor app.</b> A native reader running as root fixed it.</li>
+      <li><b>It heard its own voice</b> and answered itself. It now ignores its own lines.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="px-sec" id="parts">
+  <div class="px">
+    <div class="section-header"><span class="section-num">06.</span><h2 class="section-title">Print your own</h2></div>
+    <p class="px-sub">STL files of the parts on the robot. The tracks are 39 links a side that click together; the arm uses MG90S servos.
+    Everything to build one, with guides, wiring and code, is in the <a href="https://github.com/Rajneesh100/pixel" style="color:inherit">pixel repo</a>.</p>
+    <div class="px-parts">
+      <div class="win"><div class="win-bar">rover</div><ul>
 <li><a href="parts/rover/battery_box.stl" download>battery box</a><span>942 KB</span></li>
 <li><a href="parts/rover/battery_box_floor.stl" download>battery box floor</a><span>110 KB</span></li>
 <li><a href="parts/rover/clamp_pad.stl" download>clamp pad</a><span>under 1 KB</span></li>
@@ -153,8 +218,8 @@ footer{padding:30px 0 60px;color:var(--mute);font:13px "JetBrains Mono",monospac
 <li><a href="parts/rover/track_frame_L.stl" download>track frame L</a><span>1.3 MB</span></li>
 <li><a href="parts/rover/track_frame_R.stl" download>track frame R</a><span>1.3 MB</span></li>
 <li><a href="parts/rover/track_links_x40.stl" download>track links x40</a><span>7.2 MB</span></li>
-    </ul></div>
-    <div><h3>Arm</h3><ul>
+      </ul></div>
+      <div class="win"><div class="win-bar">arm</div><ul>
 <li><a href="parts/arm/forearm_body.stl" download>forearm body</a><span>112 KB</span></li>
 <li><a href="parts/arm/forearm_lid.stl" download>forearm lid</a><span>65 KB</span></li>
 <li><a href="parts/arm/gear_hole_4.75.stl" download>gear hole 4.75</a><span>96 KB</span></li>
@@ -167,15 +232,17 @@ footer{padding:30px 0 60px;color:var(--mute);font:13px "JetBrains Mono",monospac
 <li><a href="parts/arm/turret_ear.stl" download>turret ear</a><span>43 KB</span></li>
 <li><a href="parts/arm/upper_body.stl" download>upper body</a><span>133 KB</span></li>
 <li><a href="parts/arm/upper_lid.stl" download>upper lid</a><span>81 KB</span></li>
-    </ul></div>
+      </ul></div>
+    </div>
   </div>
 </section>
 
-<section id="next">
-  <h2>Next</h2>
-  <p class="sub">Teach the arm to pick up simple things from a few dozen demonstrations, then fine-tune in simulation. Recognise rooms by sight so the map stops drifting.</p>
-</section>
+<footer>
+  <span>© 2026 Rajneesh Kumar</span>
+  <span>design inspired by Phone Bot</span>
+  <span><a href="https://github.com/Rajneesh100/pixel">github.com/Rajneesh100/pixel</a></span>
+</footer>
 
-<footer>Pixel. Design inspired by Phone Bot. Built in December 2026. Film music arranged from GarageBand's Apple Loops.</footer>
-</div>
-</body></html>
+<script src="../js/theme.js" defer></script>
+</body>
+</html>
