@@ -21,7 +21,7 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="css/style.css?v=2"/>
+<link rel="stylesheet" href="css/style.css?v=3"/>
 <link rel="stylesheet" href="css/typesafe.css"/>
 <link rel="stylesheet" href="css/dark.css"/>
 <link rel="stylesheet" href="css/hero-extras.css"/>
@@ -406,12 +406,13 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <h3 class="ex-name">Pixel</h3>
           <p class="ex-tagline">A 3D-printed tracked robot with a 4-DOF arm that uses a phone as its camera, IMU, microphone and speaker. It drives around the house, talks back, remembers places, and goes after objects you name.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>Robots usually start with a shopping list of sensors. A phone already has a camera, an IMU, a mic and a speaker, so the rest is a printed body, one ESP32 and an L298N. Light models can run on the phone itself; heavier ones are served over Tailscale from local hardware.</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">Plot twist</span>
-            <p>No wheel encoders. Distance comes from tracking the floor's texture through the camera, and turns are closed on the phone's rotation sensor, which Android kept killing until I read it natively as root.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>Body:</b> 3D-printed tracks and a 4-DOF arm on one ESP32-S3 and an L298N. The phone is the sensor head: camera, IMU, mic, speaker and face.</li>
+              <li><b>Perception:</b> SSD MobileNet detection on the phone at 10 Hz. Monocular depth (Depth Anything V2) and a vision-language model run on local hardware over Tailscale.</li>
+              <li><b>No wheel encoders:</b> distance comes from optical flow on the floor; turns close on the phone's gyro, read natively as root, to within 3–4°.</li>
+              <li><b>Learning:</b> a MuJoCo model of the rover trains a PPO search policy to 95% success in 82k steps. Grasping with the arm is in progress.</li>
+            </ul>
           </div>
           <div class="ex-stats">
             <div><b>0</b><span>wheel encoders</span></div>
@@ -449,14 +450,15 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
         <div class="ex-body">
           <div class="ex-kicker"><span class="ex-index">02 / 07</span> Robotics · Multi-agent · GNN</div>
           <h3 class="ex-name">HAWK</h3>
-          <p class="ex-tagline">A swarm of interceptor drones and a sky full of moving target drones. An interceptor has to close in until the target is inside its interception range, and the swarm works out among itself who goes after which target.</p>
+          <p class="ex-tagline">A swarm of interceptor drones that works out among itself which drone chases which moving target.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>Deciding which drone chases which target is usually done with greedy rules or auctions. I wanted to see if a small graph neural network, where drones pass messages to their neighbours, could learn it from noisy local sensor data instead.</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">Plot twist</span>
-            <p>It didn't win. Greedy and Auction intercepted all 6 targets in 4.28 s and the GNN took 8.24 s. In a 2 minute continuous run it still intercepted all 35 targets with zero collisions, and I kept the honest numbers in the README.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>Task:</b> interceptor drones split up a sky of moving target drones and close in until each target is inside interception range.</li>
+              <li><b>Method:</b> a small graph neural network: drones pass messages to their neighbours and learn the assignment from noisy local sensor data, tested against greedy and auction baselines.</li>
+              <li><b>Result:</b> the GNN did not win: 8.24 s to intercept 6 targets against 4.28 s for greedy and auction. In a 2-minute continuous run it intercepted all 35 targets with zero collisions.</li>
+              <li><b>Sim:</b> MuJoCo physics at 500 Hz, PyTorch, 111 tests passing.</li>
+            </ul>
           </div>
           <div class="ex-stats">
             <div><b>35/35</b><span>targets intercepted</span></div>
@@ -498,14 +500,15 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
         <div class="ex-body">
           <div class="ex-kicker"><span class="ex-index">03 / 07</span> Simulation · Tooling</div>
           <h3 class="ex-name">Kinetic</h3>
-          <p class="ex-tagline">A browser studio where you build a physics world, drop a robot into it, and watch your RL policy try to drive it. Set gravity to the Moon if you're curious.</p>
+          <p class="ex-tagline">A browser studio where you build a physics world, drop a robot into it, and watch your RL policy drive it.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>Every RL experiment started with an hour of boilerplate. So I built the playground first, with MuJoCo underneath, a 3D scene editor on top, and an HTTP API so a policy written in <em>any</em> language can plug in and drive.</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">Side quest</span>
-            <p>Then I got distracted and wrote a 2D incompressible flow solver with smoke, vorticity, NACA airfoils and streamlines, because I wanted to see air move around a wing.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>Studio:</b> build a physics world in the browser, place a robot in it and watch an RL policy drive it.</li>
+              <li><b>Engine:</b> MuJoCo underneath, a 3D scene editor on top; 4 world templates and Earth, Moon or Mars gravity.</li>
+              <li><b>Any language:</b> policies plug in over an HTTP API, so the agent can be written in any language.</li>
+              <li><b>CFD:</b> a 2D incompressible flow solver with smoke, vorticity, NACA airfoils and streamlines.</li>
+            </ul>
           </div>
           <div class="ex-stats">
             <div><b>4</b><span>world templates</span></div>
@@ -543,12 +546,12 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <h3 class="ex-name">Rocket Rally</h3>
           <p class="ex-tagline">Race cars that taught themselves to race on a bumpy, jumpy rally track, and then learned to shoot each other with rockets.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>It started as a sim for a WALL-E-style wheeled robot I want to build for real one day. Then I gave the robot a racetrack… and it turned into a racing game.</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">What the cars taught me</span>
-            <p>Scale what works before getting clever. My fancy LSTM and curriculum run lost badly. Plain PPO with a 360° lidar and twice the training steps was the first car to finish a rally lap without crashing, in about 22 s. After that came league mode, where cars also get rewarded for overtakes and Burnout-style takedowns. Then I gave them rockets.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>Setup:</b> cars on a MuJoCo rally track with bumps and jumps, sensing through a 360° lidar.</li>
+              <li><b>What worked:</b> plain PPO with twice the training steps beat an LSTM + curriculum run, and was the first to finish a lap without crashing, in about 22 s.</li>
+              <li><b>League mode:</b> self-play with rewards for overtakes and takedowns (+8 each), then rockets. 8 cars on the grid; one car took 11 takedowns.</li>
+            </ul>
           </div>
           <div class="ex-stats">
             <div><b>22 s</b><span>crash-free rally lap</span></div>
@@ -592,14 +595,15 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
         <div class="ex-body">
           <div class="ex-kicker"><span class="ex-index">05 / 07</span> Voice + vision agent · Go</div>
           <h3 class="ex-name">Alexa-nxt</h3>
-          <p class="ex-tagline">A voice assistant that runs on my own machine. It hears, sees, remembers yesterday, and knows to stay quiet while I sing along to music.</p>
+          <p class="ex-tagline">A voice assistant that runs on my own machine. It listens, sees, remembers past conversations and stays quiet while music plays.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>My college Desktop Assistant got about 80% of words right and remembered nothing. I wanted a grown up version that runs locally, has real memory and eyes, and never says "Sorry, I didn't get that."</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">Favourite detail</span>
-            <p>It goes to sleep while music plays, and the LLM can choose to <code>skip</code>, so song lyrics and side talk don't wake it up. Memory is Postgres with pgvector, searched by meaning <em>and</em> keywords at the same time.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>Local:</b> written in Go; speech-to-text with whisper.cpp, the LLM through Ollama (or Gemini).</li>
+              <li><b>Vision:</b> YOLO and MediaPipe give it eyes.</li>
+              <li><b>Memory:</b> Postgres with pgvector, searched by meaning and keywords at the same time.</li>
+              <li><b>Wake logic:</b> it sleeps while music plays, and the LLM can choose to skip, so lyrics and side talk don't trigger it.</li>
+            </ul>
           </div>
           <div class="exp-tags">
             <span class="tag">Go</span><span class="tag">whisper.cpp</span><span class="tag">Ollama / Gemini</span><span class="tag">pgvector</span><span class="tag">YOLO</span><span class="tag">MediaPipe</span>
@@ -639,12 +643,13 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <h3 class="ex-name">Durable Chat</h3>
           <p class="ex-tagline">Slack, but every channel is its own tiny server with its own SQLite database, living at the edge. No database cluster at all.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>Chat apps usually mean a big shared database and a pub/sub layer. Cloudflare Durable Objects promised "one object per room, with storage built in." I wanted to see how far that goes.</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">How it's built</span>
-            <p>A pure functional core, <code>(state, event) → [nextState, effects]</code>, wrapped in a thin shell that does the I/O. WebSocket hibernation means an idle room costs nothing, and auth is PBKDF2 with plain Web Crypto instead of an auth service.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>One room, one object:</b> every channel is a Cloudflare Durable Object with its own SQLite database; no shared database cluster or pub/sub layer.</li>
+              <li><b>Core:</b> a pure functional core, (state, event) → [nextState, effects], in a thin shell that does the I/O.</li>
+              <li><b>Idle cost:</b> WebSocket hibernation, so an idle room costs nothing.</li>
+              <li><b>Auth:</b> PBKDF2 with plain Web Crypto, no auth service.</li>
+            </ul>
           </div>
           <div class="exp-tags">
             <span class="tag">Cloudflare Workers</span><span class="tag">Durable Objects</span><span class="tag">SQLite</span><span class="tag">WebSockets</span><span class="tag">TypeScript</span><span class="tag">FP</span>
@@ -676,12 +681,13 @@ try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.ResizeObs
           <h3 class="ex-name">Next-Frame Driver</h3>
           <p class="ex-tagline">A car that only sees a 6×6 patch of the world learns to drive through an endless obstacle field by copying a pathfinding teacher.</p>
           <div class="ex-note">
-            <span class="ex-note-label">The spark</span>
-            <p>Can a tiny network learn "where to go next" from nothing but examples? I let an A* planner drive first (it builds its map as it explores and replans when it bumps into surprises), recorded every move, then trained a small CNN to imitate it.</p>
-          </div>
-          <div class="ex-note">
-            <span class="ex-note-label">Trick that helped</span>
-            <p>Every recorded frame flipped and rotated is another valid lesson, so I got 4× the training data without any extra driving. A JEPA style world model is in progress on the side.</p>
+            <span class="ex-note-label">How it works</span>
+            <ul class="ex-points">
+              <li><b>Teacher:</b> an A* planner drives first, building its map as it explores and replanning when it hits a wall it hadn't seen. Every move is recorded.</li>
+              <li><b>Student:</b> a small CNN that sees only the 6×6 patch around the car learns to copy those moves (behavioral cloning).</li>
+              <li><b>Augmentation:</b> each frame flipped and rotated is another valid example: 4× the training data with no extra driving.</li>
+              <li><b>Next:</b> a JEPA-style world model, in progress.</li>
+            </ul>
           </div>
           <div class="exp-tags">
             <span class="tag">PyTorch</span><span class="tag">Behavioral Cloning</span><span class="tag">A*</span><span class="tag">CNN</span><span class="tag">HDF5</span>
