@@ -676,6 +676,7 @@ section {
 }
 
 .exhibit.flip .ex-media { order: 2; }
+.exhibit[id] { scroll-margin-top: 20px; }   /* a link to one project lands with its top clear of the menu bar */
 
 @media (max-width: 900px) {
   .exhibit { grid-template-columns: 1fr; gap: 28px; }

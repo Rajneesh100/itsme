@@ -151,4 +151,24 @@ document.querySelectorAll('.ex-tab').forEach(btn => btn.addEventListener('click'
   addEventListener('resize', () => { if (stage) fit(); });
   applyFilter();
   mode();
+
+  // a link to one project (/#rocket-rally) opens it: on wide screens the pinned stage turns to it, on narrow ones the
+  // page scrolls to its card, clear of the menu bar
+  let touched = false;
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, () => { touched = true; }, { once: true, passive: true }));
+  function openFromHash(instant) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && exhibits.find(e => e.id === id);
+    if (!el) return;
+    if (!slides.includes(el)) chips.find(c => c.dataset.filter === 'all').click();
+    const how = instant || reduceMotion ? 'instant' : 'smooth';
+    if (stage) stage.go(slides.indexOf(el), instant);
+    else el.scrollIntoView({ block: 'start', behavior: how });   // css scroll-margin-top keeps it clear of the menu
+  }
+  addEventListener('hashchange', () => openFromHash(false));
+  if (location.hash) {
+    requestAnimationFrame(() => openFromHash(true));
+    // pictures above it can still shift the page while it loads: land again once all is in, unless the reader has moved
+    addEventListener('load', () => { if (!touched) openFromHash(true); });
+  }
 })();
